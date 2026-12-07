@@ -3,7 +3,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { activatePromotion } from "@/lib/stripe/activate-promotion";
 import { addOneMonth } from "@/lib/stripe/entitlement";
-import { grantFeedPostPack } from "@/lib/stripe/feed-post-credits";
 import { extendHostEntitlement } from "@/lib/stripe/entitlement";
 import { slugify } from "@/lib/utils/slug";
 import {
@@ -162,6 +161,7 @@ async function grantSideEffects(admin: AdminClient, payment: PaymentRow) {
         .update({ metadata })
         .eq("id", payment.id);
     }
+    const periodEnd = addOneMonth(periodStart);
     await admin.from("subscriptions").upsert(
       {
         business_account_id: businessAccountId,
@@ -169,17 +169,29 @@ async function grantSideEffects(admin: AdminClient, payment: PaymentRow) {
         status: "active",
         billing_type: "one_time",
         current_period_start: periodStart.toISOString(),
-        current_period_end: addOneMonth(periodStart).toISOString(),
+        current_period_end: periodEnd.toISOString(),
         cancel_at_period_end: true,
         terms_accepted_at: metadata.terms_accepted_at || periodStart.toISOString(),
         ...SUBSCRIPTION_QUOTAS,
         used_promoted_events: 0,
-        used_feed_posts: 0,
         used_newsletters: 0,
         used_social_posts: 0,
       },
       { onConflict: "business_account_id" }
     );
+    const profile = await ensureHostProfile(admin, businessAccountId);
+    const currentEnd = profile.entitled_until
+      ? new Date(profile.entitled_until)
+      : null;
+    const until =
+      currentEnd && currentEnd.getTime() > periodEnd.getTime()
+        ? currentEnd
+        : periodEnd;
+    const { error: hostError } = await admin
+      .from("host_profiles")
+      .update({ entitled_until: until.toISOString() })
+      .eq("id", profile.id);
+    if (hostError) throw new Error(hostError.message);
   } else if (metadata.product === HOST_PROFILE_PRODUCT) {
     if (metadata.host_granted !== "true") {
       const plan = metadata.host_plan === "year" ? "year" : "month";
@@ -191,10 +203,6 @@ async function grantSideEffects(admin: AdminClient, payment: PaymentRow) {
         .eq("id", profile.id);
       if (error) throw new Error(error.message);
       metadata.host_granted = "true";
-    }
-  } else if (metadata.promotion_type === "feed_post") {
-    if (metadata.feed_post_pack_granted !== "true") {
-      await grantFeedPostPack(admin, businessAccountId);
     }
   } else if (metadata.promotion_type && metadata.target_id) {
     await activatePromotion(admin, {
@@ -211,10 +219,6 @@ async function grantSideEffects(admin: AdminClient, payment: PaymentRow) {
       metadata: {
         ...metadata,
         fulfilled: "true",
-        feed_post_pack_granted:
-          metadata.promotion_type === "feed_post"
-            ? "true"
-            : metadata.feed_post_pack_granted,
       },
     })
     .eq("id", payment.id);

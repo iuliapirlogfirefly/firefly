@@ -109,7 +109,6 @@ export function BusinessEventsList({ events }: Props) {
                   {tCommon("edit")}
                 </Link>
                 <BusinessDeleteButton
-                  kind="event"
                   id={event.id}
                   isLive={event.status === "published" || event.isPromoted}
                 />

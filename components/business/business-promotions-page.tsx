@@ -1,16 +1,18 @@
 "use client";
 
 import { Link } from "@/i18n/navigation";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { PaymentMarks } from "@/components/legal/payment-marks";
 import { PendingButton } from "@/components/ui/pending-button";
 import {
+  createHostProfileCheckout,
   createSubscriptionCheckout,
   purchasePromotion,
 } from "@/lib/actions/payments";
 import {
+  HOST_PROFILE_PRICES,
   PROMOTION_PRICES,
   SUBSCRIPTION_PRICE,
   PROMOTION_DURATION_DAYS,
@@ -19,7 +21,6 @@ import type {
   BusinessPromotionRow,
   BusinessSubscriptionInfo,
 } from "@/lib/queries/promotions";
-import type { FeedPostCreditBalance } from "@/lib/stripe/feed-post-credits";
 import type { EventListItem } from "@/types/events";
 import type { PromotionType } from "@/types";
 
@@ -29,7 +30,6 @@ type Props = {
   promotions: BusinessPromotionRow[];
   subscription: BusinessSubscriptionInfo;
   events: BusinessEvent[];
-  feedPostCredits: FeedPostCreditBalance;
   initialBoost?: PromotionType;
   initialTarget?: string;
   hasBusinessAccount: boolean;
@@ -50,10 +50,22 @@ function externalHref(url: string | null): string | null {
 
 const ONE_TIME_PLANS: PromotionType[] = [
   "event_boost",
-  "feed_post",
   "newsletter",
   "social_media",
 ];
+
+const HOST_PLANS = [
+  {
+    plan: "month",
+    titleKey: "hostMonthTitle",
+    descriptionKey: "planHostMonth",
+  },
+  {
+    plan: "year",
+    titleKey: "hostYearTitle",
+    descriptionKey: "planHostYear",
+  },
+] as const;
 
 function formatPrice(amountCents: number, currency: string) {
   const value = amountCents / 100;
@@ -69,8 +81,6 @@ function getQuotaForType(
   switch (type) {
     case "event_boost":
       return { used: sub.promotedUsed, quota: sub.promotedQuota };
-    case "feed_post":
-      return { used: sub.postsUsed, quota: sub.postsQuota };
     case "newsletter":
       return { used: sub.newslettersUsed, quota: sub.newslettersQuota };
     case "social_media":
@@ -126,7 +136,6 @@ export function BusinessPromotionsPage({
   promotions,
   subscription,
   events,
-  feedPostCredits,
   initialBoost,
   initialTarget,
   hasBusinessAccount,
@@ -208,8 +217,6 @@ export function BusinessPromotionsPage({
     switch (type) {
       case "event_boost":
         return t("planEventBoost", { days: PROMOTION_DURATION_DAYS });
-      case "feed_post":
-        return t("planFeedPost");
       case "newsletter":
         return t("planNewsletter");
       case "social_media":
@@ -218,7 +225,6 @@ export function BusinessPromotionsPage({
   };
 
   const checkoutFeedback = (() => {
-    const pack = searchParams.get("pack") === "feed_post";
     const subscriptionSuccess = searchParams.get("subscription") === "success";
     if (searchParams.get("order")) {
       if (checkoutStatus === "paid") {
@@ -227,7 +233,7 @@ export function BusinessPromotionsPage({
         }
         return {
           type: "success" as const,
-          message: pack ? t("packPaymentSuccess") : t("paymentSuccess"),
+          message: t("paymentSuccess"),
         };
       }
       if (checkoutStatus === "pending") {
@@ -240,7 +246,7 @@ export function BusinessPromotionsPage({
     if (searchParams.get("success") === "true") {
       return {
         type: "success" as const,
-        message: pack ? t("packPaymentSuccess") : t("paymentSuccess"),
+        message: t("paymentSuccess"),
       };
     }
     if (subscriptionSuccess) {
@@ -317,7 +323,32 @@ export function BusinessPromotionsPage({
       openPicker(type, checkout);
       return;
     }
-    void runPurchase(type, undefined, type === "feed_post" ? true : checkout);
+    void runPurchase(type, undefined, checkout);
+  };
+
+  const buyHostProfile = async (plan: "month" | "year") => {
+    if (!acceptedTerms) {
+      setError(tPremium("mustAcceptLegal"));
+      return;
+    }
+    setError(null);
+    setSuccessMessage(null);
+    setPendingAction(`host:${plan}`);
+    try {
+      const result = await createHostProfileCheckout({
+        plan,
+        acceptedTerms: true,
+      });
+      if (!result.success) {
+        setError(result.error);
+        setPendingAction(null);
+        return;
+      }
+      goToCheckout(result.data.url);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t("purchaseFailed"));
+      setPendingAction(null);
+    }
   };
 
   const handleSubscribe = async () => {
@@ -468,11 +499,6 @@ export function BusinessPromotionsPage({
                   quota={subscription.promotedQuota}
                 />
                 <QuotaMeter
-                  label={t("quotaFeedPosts")}
-                  used={subscription.postsUsed}
-                  quota={subscription.postsQuota}
-                />
-                <QuotaMeter
                   label={t("quotaNewsletters")}
                   used={subscription.newslettersUsed}
                   quota={subscription.newslettersQuota}
@@ -530,86 +556,93 @@ export function BusinessPromotionsPage({
             const price = PROMOTION_PRICES[planType];
             const quota = getQuotaForType(subscription, planType);
             const hasQuota =
-              planType !== "feed_post" &&
               Boolean(subscription?.entitled) &&
               quota &&
               quota.used < quota.quota;
             const formattedPrice = formatPrice(price.amount, price.currency);
-            const canCreateFromSlots =
-              planType === "feed_post" && feedPostCredits.remaining > 0;
 
             return (
-              <div key={planType} className="glass rounded-2xl p-5">
-                <div className="font-heading text-lg font-semibold">
-                  {tCommon(`products.${planType}`)}
-                </div>
-                <div className="mt-2 text-2xl font-bold text-firefly">
-                  {t("priceLei", { amount: Math.round(price.amount / 100) })}
-                </div>
-                <p className="mt-2 text-sm text-foreground/65">
-                  {planDescription(planType)}
-                </p>
-                {planType === "feed_post" ? (
-                  <p className="mt-2 font-mono text-[10px] uppercase tracking-wider-2 text-foreground/45">
-                    {t("packAndPremiumSlots", {
-                      packUsed: feedPostCredits.packUsed,
-                      packQuota: feedPostCredits.packQuota,
-                      premiumUsed: feedPostCredits.premiumUsed,
-                      premiumQuota: feedPostCredits.premiumQuota,
-                    })}
+              <Fragment key={planType}>
+                <div className="glass rounded-2xl p-5">
+                  <div className="font-heading text-lg font-semibold">
+                    {tCommon(`products.${planType}`)}
+                  </div>
+                  <div className="mt-2 text-2xl font-bold text-firefly">
+                    {t("priceLei", { amount: Math.round(price.amount / 100) })}
+                  </div>
+                  <p className="mt-2 text-sm text-foreground/65">
+                    {planDescription(planType)}
                   </p>
-                ) : null}
-                <div className="mt-4 space-y-2">
-                  {canCreateFromSlots ? (
-                    <Link
-                      href="/business/posts"
-                      className="flex w-full items-center justify-center rounded-full bg-firefly py-2 text-sm font-medium text-primary-foreground"
-                    >
-                      {t("createPostWithSlots", {
-                        count: feedPostCredits.remaining,
-                      })}
-                    </Link>
-                  ) : null}
-                  {hasQuota ? (
+                  <div className="mt-4 space-y-2">
+                    {hasQuota ? (
+                      <PendingButton
+                        type="button"
+                        pending={
+                          opensPicker
+                            ? false
+                            : isPending(`purchase:${planType}:quota`)
+                        }
+                        pendingLabel={t("applying")}
+                        disabled={!canPurchase}
+                        onClick={() => handlePlanClick(planType, false)}
+                        className="w-full rounded-full bg-firefly py-2 text-sm font-medium text-primary-foreground"
+                      >
+                        {t("useIncludedSlot", { count: quota!.quota - quota!.used })}
+                      </PendingButton>
+                    ) : null}
                     <PendingButton
                       type="button"
                       pending={
                         opensPicker
                           ? false
-                          : isPending(`purchase:${planType}:quota`)
+                          : isPending(`purchase:${planType}:pay`)
                       }
-                      pendingLabel={t("applying")}
+                      pendingLabel={tPremium("redirecting")}
                       disabled={!canPurchase}
-                      onClick={() => handlePlanClick(planType, false)}
-                      className="w-full rounded-full bg-firefly py-2 text-sm font-medium text-primary-foreground"
+                      onClick={() => handlePlanClick(planType, true)}
+                      className="w-full rounded-full border border-firefly/30 py-2 text-sm text-firefly hover:bg-firefly/10"
                     >
-                      {t("useIncludedSlot", { count: quota!.quota - quota!.used })}
-                    </PendingButton>
-                  ) : null}
-                  <PendingButton
-                    type="button"
-                    pending={
-                      opensPicker
-                        ? false
-                        : isPending(`purchase:${planType}:pay`)
-                    }
-                    pendingLabel={tPremium("redirecting")}
-                    disabled={!canPurchase}
-                    onClick={() => handlePlanClick(planType, true)}
-                    className="w-full rounded-full border border-firefly/30 py-2 text-sm text-firefly hover:bg-firefly/10"
-                  >
-                    {planType === "feed_post"
-                      ? t("buyPostPack")
-                      : hasQuota
+                      {hasQuota
                         ? t("payInstead", { price: formattedPrice })
                         : t("purchase")}
-                  </PendingButton>
+                    </PendingButton>
+                  </div>
                 </div>
-              </div>
+                {planType === "event_boost"
+                  ? HOST_PLANS.map((host) => {
+                      const hostPrice = HOST_PROFILE_PRICES[host.plan];
+                      return (
+                        <div key={host.plan} className="glass rounded-2xl p-5">
+                          <div className="font-heading text-lg font-semibold">
+                            {t(host.titleKey)}
+                          </div>
+                          <div className="mt-2 text-2xl font-bold text-firefly">
+                            {t("priceLei", {
+                              amount: Math.round(hostPrice.amount / 100),
+                            })}
+                          </div>
+                          <p className="mt-2 text-sm text-foreground/65">
+                            {t(host.descriptionKey)}
+                          </p>
+                          <PendingButton
+                            type="button"
+                            pending={isPending(`host:${host.plan}`)}
+                            pendingLabel={tPremium("redirecting")}
+                            disabled={!canPurchase}
+                            onClick={() => void buyHostProfile(host.plan)}
+                            className="mt-4 w-full rounded-full border border-firefly/30 py-2 text-sm text-firefly hover:bg-firefly/10"
+                          >
+                            {t("purchase")}
+                          </PendingButton>
+                        </div>
+                      );
+                    })
+                  : null}
+              </Fragment>
             );
           })}
 
-          <div className="glass rounded-2xl p-5 sm:col-span-2 lg:col-span-1">
+          <div className="glass rounded-2xl p-5">
             <div className="font-heading text-lg font-semibold">
               {tPremium("cardTitle")}
             </div>

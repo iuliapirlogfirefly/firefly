@@ -77,8 +77,6 @@ export type Database = {
           stripe_customer_id: string | null;
           rejection_reason: string | null;
           approved_at: string | null;
-          addon_feed_posts_quota: number;
-          addon_feed_posts_used: number;
           created_at: string;
           updated_at: string;
         };
@@ -98,8 +96,6 @@ export type Database = {
           stripe_customer_id?: string | null;
           rejection_reason?: string | null;
           approved_at?: string | null;
-          addon_feed_posts_quota?: number;
-          addon_feed_posts_used?: number;
           created_at?: string;
           updated_at?: string;
         };
@@ -119,8 +115,6 @@ export type Database = {
           stripe_customer_id?: string | null;
           rejection_reason?: string | null;
           approved_at?: string | null;
-          addon_feed_posts_quota?: number;
-          addon_feed_posts_used?: number;
           created_at?: string;
           updated_at?: string;
         };
@@ -367,45 +361,6 @@ export type Database = {
         };
         Relationships: [];
       };
-      feed_posts: {
-        Row: {
-          id: string;
-          business_account_id: string | null;
-          category: string;
-          status: string;
-          translations: Json;
-          media_url: string | null;
-          published_at: string | null;
-          rejection_reason: string | null;
-          created_at: string;
-          updated_at: string;
-        };
-        Insert: {
-          id?: string;
-          business_account_id?: string | null;
-          category: string;
-          status?: string;
-          translations?: Json;
-          media_url?: string | null;
-          published_at?: string | null;
-          rejection_reason?: string | null;
-          created_at?: string;
-          updated_at?: string;
-        };
-        Update: {
-          id?: string;
-          business_account_id?: string | null;
-          category?: string;
-          status?: string;
-          translations?: Json;
-          media_url?: string | null;
-          published_at?: string | null;
-          rejection_reason?: string | null;
-          created_at?: string;
-          updated_at?: string;
-        };
-        Relationships: [];
-      };
       promotions: {
         Row: {
           id: string;
@@ -470,11 +425,9 @@ export type Database = {
           cancel_at_period_end: boolean;
           terms_accepted_at: string | null;
           quota_promoted_events: number;
-          quota_feed_posts: number;
           quota_newsletters: number;
           quota_social_posts: number;
           used_promoted_events: number;
-          used_feed_posts: number;
           used_newsletters: number;
           used_social_posts: number;
           created_at: string;
@@ -494,11 +447,9 @@ export type Database = {
           cancel_at_period_end?: boolean;
           terms_accepted_at?: string | null;
           quota_promoted_events?: number;
-          quota_feed_posts?: number;
           quota_newsletters?: number;
           quota_social_posts?: number;
           used_promoted_events?: number;
-          used_feed_posts?: number;
           used_newsletters?: number;
           used_social_posts?: number;
           created_at?: string;
@@ -518,11 +469,9 @@ export type Database = {
           cancel_at_period_end?: boolean;
           terms_accepted_at?: string | null;
           quota_promoted_events?: number;
-          quota_feed_posts?: number;
           quota_newsletters?: number;
           quota_social_posts?: number;
           used_promoted_events?: number;
-          used_feed_posts?: number;
           used_newsletters?: number;
           used_social_posts?: number;
           created_at?: string;
@@ -814,18 +763,6 @@ export type Database = {
           p_distance_km: number;
         };
         Returns: Database["public"]["Tables"]["events"]["Row"][];
-      };
-      consume_feed_post_credit: {
-        Args: { p_business_id: string };
-        Returns: string | null;
-      };
-      restore_feed_post_credit: {
-        Args: { p_business_id: string };
-        Returns: string | null;
-      };
-      grant_feed_post_pack: {
-        Args: { p_business_id: string; p_count: number };
-        Returns: undefined;
       };
     };
   };

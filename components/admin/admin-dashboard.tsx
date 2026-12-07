@@ -35,7 +35,6 @@ export async function AdminDashboard({
 
   const hasPending =
     counts.pendingEvents > 0 ||
-    counts.pendingPosts > 0 ||
     counts.pendingBusinesses > 0 ||
     counts.unreadMessages > 0;
 
@@ -77,18 +76,6 @@ export async function AdminDashboard({
               <AdminCard className="border-amber-500/30 p-4 transition-colors hover:bg-surface-2">
                 <p className="text-sm font-medium text-amber-400">
                   {t("pendingEvents", { count: counts.pendingEvents })}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {t("reviewQueue")}
-                </p>
-              </AdminCard>
-            </Link>
-          ) : null}
-          {counts.pendingPosts > 0 ? (
-            <Link href="/admin/posts">
-              <AdminCard className="border-amber-500/30 p-4 transition-colors hover:bg-surface-2">
-                <p className="text-sm font-medium text-amber-400">
-                  {t("pendingPosts", { count: counts.pendingPosts })}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   {t("reviewQueue")}

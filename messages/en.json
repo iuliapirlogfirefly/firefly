@@ -51,7 +51,6 @@
     },
     "products": {
       "event_boost": "Promoted Event",
-      "feed_post": "What Did You Miss? Pack (4 posts)",
       "newsletter": "Newsletter Inclusion",
       "social_media": "Social Media Content",
       "premium": "Premium Subscription"
@@ -254,7 +253,7 @@
     "openDashboard": "Open dashboard",
     "promotionsSoon": "Soon",
     "promotionsComingSoonTitle": "Coming soon",
-    "promotionsComingSoonBody": "Boosts, Premium, and What Did You Miss posting unlock when the map goes live. You can still prepare events in the meantime."
+    "promotionsComingSoonBody": "Boosts and Premium unlock when the map goes live. You can still prepare events in the meantime."
   },
   "newsletter": {
     "sectionLabel": "Newsletter",
@@ -410,7 +409,7 @@
   },
   "premium": {
     "cardTitle": "Premium Subscription (one month only)",
-    "included": "4 promoted events, 4 What Did You Miss posts, 1 newsletter, 2 social posts this month.",
+    "included": "4 promoted events, a Hosts profile, 1 newsletter, and 2 social posts this month.",
     "continueToCheckout": "Continue to payment",
     "mustAcceptLegal": "Please accept the Terms & Conditions and Privacy Policy.",
     "redirecting": "Redirecting to checkout…",
@@ -781,6 +780,10 @@
     "packAndPremiumSlots": "Pack {packUsed}/{packQuota} · Premium {premiumUsed}/{premiumQuota}",
     "planNewsletter": "Feature your venue in the weekly Firefly newsletter.",
     "planSocialMedia": "Dedicated post on Firefly social channels.",
+    "hostMonthTitle": "Hosts · 30 days",
+    "hostYearTitle": "Hosts · 12 months",
+    "planHostMonth": "Your public profile on the Hosts page for 30 days.",
+    "planHostYear": "Your public profile on the Hosts page for 12 months.",
     "priceLei": "{amount} lei",
     "applying": "Applying…",
     "useIncludedSlot": "Use included slot ({count} left)",

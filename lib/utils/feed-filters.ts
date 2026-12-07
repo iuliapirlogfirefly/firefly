@@ -1,5 +1,3 @@
-import type { FeedPostCategory } from "@/types";
-import type { FeedPostItem } from "@/lib/queries/feed";
 import type { EventFilters } from "@/types/events";
 
 const FILTER_PARAM_KEYS = [
@@ -13,37 +11,6 @@ const FILTER_PARAM_KEYS = [
   "lat",
   "lng",
 ] as const satisfies ReadonlyArray<keyof EventFilters>;
-
-export type FeedView = "all" | "missed";
-
-export const MISSED_WINDOW_HOURS = 48;
-
-export const MISSED_POST_CATEGORIES: FeedPostCategory[] = [
-  "party_updates",
-  "nightlife_news",
-  "nightlife_chaos",
-  "club_moments",
-];
-
-export function isWithinMissedWindow(
-  publishedAt: string,
-  windowHours = MISSED_WINDOW_HOURS
-): boolean {
-  const ageMs = Date.now() - new Date(publishedAt).getTime();
-  return ageMs >= 0 && ageMs <= windowHours * 3_600_000;
-}
-
-export function filterMissedPosts(posts: FeedPostItem[]): FeedPostItem[] {
-  return posts.filter(
-    (post) =>
-      isWithinMissedWindow(post.publishedAt) &&
-      MISSED_POST_CATEGORIES.includes(post.category)
-  );
-}
-
-export function parseFeedView(value: string | undefined): FeedView {
-  return value === "missed" ? "missed" : "all";
-}
 
 function setFilterParam(
   params: URLSearchParams,

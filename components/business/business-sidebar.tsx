@@ -9,7 +9,6 @@ import {
   Megaphone,
   Store,
   Menu,
-  Newspaper,
   Settings,
   X,
 } from "lucide-react";
@@ -19,7 +18,6 @@ import { useState } from "react";
 const navItems = [
   { href: "/business", labelKey: "overview", icon: LayoutDashboard },
   { href: "/business/events", labelKey: "events", icon: CalendarDays },
-  { href: "/business/posts", labelKey: "posts", icon: Newspaper },
   { href: "/business/promotions", labelKey: "promotions", icon: Megaphone },
   { href: "/business/profile", labelKey: "publicProfile", icon: Store },
   { href: "/business/settings", labelKey: "settings", icon: Settings },

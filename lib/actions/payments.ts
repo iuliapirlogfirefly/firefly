@@ -40,7 +40,6 @@ const QUOTA_MAP: Record<
     quota: "quota_promoted_events",
     used: "used_promoted_events",
   },
-  feed_post: { quota: "quota_feed_posts", used: "used_feed_posts" },
   newsletter: { quota: "quota_newsletters", used: "used_newsletters" },
   social_media: { quota: "quota_social_posts", used: "used_social_posts" },
 };
@@ -51,8 +50,6 @@ type SubscriptionRow = {
   current_period_end: string;
   quota_promoted_events: number;
   used_promoted_events: number;
-  quota_feed_posts: number;
-  used_feed_posts: number;
   quota_newsletters: number;
   used_newsletters: number;
   quota_social_posts: number;
@@ -60,7 +57,7 @@ type SubscriptionRow = {
 };
 
 const SUBSCRIPTION_SELECT =
-  "id, status, current_period_end, quota_promoted_events, used_promoted_events, quota_feed_posts, used_feed_posts, quota_newsletters, used_newsletters, quota_social_posts, used_social_posts";
+  "id, status, current_period_end, quota_promoted_events, used_promoted_events, quota_newsletters, used_newsletters, quota_social_posts, used_social_posts";
 
 const TARGET_REQUIRED_TYPES: PromotionType[] = ["event_boost"];
 
@@ -230,12 +227,10 @@ export async function createCheckoutSession(
     if (!price) return failure("Invalid promotion type");
 
     const resolvedTargetId =
-      type === "feed_post"
+      targetId ??
+      (TARGET_REQUIRED_TYPES.includes(type)
         ? undefined
-        : (targetId ??
-          (TARGET_REQUIRED_TYPES.includes(type)
-            ? undefined
-            : session.businessAccountId));
+        : session.businessAccountId);
 
     if (TARGET_REQUIRED_TYPES.includes(type) && !resolvedTargetId) {
       return failure("Target selection required");
@@ -258,8 +253,7 @@ export async function createCheckoutSession(
       amountCents: price.amount,
       productType: type,
       description: price.label,
-      successQuery:
-        type === "feed_post" ? "success=true&pack=feed_post" : "success=true",
+      successQuery: "success=true",
       metadata: {
         business_account_id: session.businessAccountId,
         promotion_type: type,
@@ -390,10 +384,6 @@ export async function useSubscriptionQuota(
         ? undefined
         : session.businessAccountId);
 
-    if (type === "feed_post") {
-      return failure("What Did You Miss slots are used when you submit a post");
-    }
-
     if (TARGET_REQUIRED_TYPES.includes(type) && !resolvedTargetId) {
       return failure("Target selection required");
     }
@@ -468,18 +458,16 @@ export async function purchasePromotion(
     }
 
     const resolvedTargetId =
-      type === "feed_post"
+      targetId ??
+      (TARGET_REQUIRED_TYPES.includes(type)
         ? undefined
-        : (targetId ??
-          (TARGET_REQUIRED_TYPES.includes(type)
-            ? undefined
-            : session.businessAccountId));
+        : session.businessAccountId);
 
     if (TARGET_REQUIRED_TYPES.includes(type) && !resolvedTargetId) {
       return failure("Target selection required");
     }
 
-    if (type !== "feed_post" && !options?.forceCheckout) {
+    if (!options?.forceCheckout) {
       const sub = await getActiveSubscription(session.businessAccountId);
       if (sub && hasQuotaRemaining(sub, type)) {
         const quotaResult = await useSubscriptionQuota(type, resolvedTargetId, {

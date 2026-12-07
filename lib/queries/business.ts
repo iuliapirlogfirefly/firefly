@@ -145,8 +145,6 @@ export type AdminBusinessDetails = {
     canCancelRenewal: boolean;
     promotedUsed: number;
     promotedQuota: number;
-    postsUsed: number;
-    postsQuota: number;
     newslettersUsed: number;
     newslettersQuota: number;
     socialUsed: number;
@@ -159,8 +157,6 @@ export type AdminBusinessDetails = {
     currency: string;
     paidAt: string;
   }[];
-  packUsed: number;
-  packQuota: number;
 };
 
 export async function getAdminBusinessDetails(
@@ -194,15 +190,11 @@ export async function getAdminBusinessDetails(
         canCancelRenewal: true,
         promotedUsed: 2,
         promotedQuota: 4,
-        postsUsed: 1,
-        postsQuota: 4,
         newslettersUsed: 0,
         newslettersQuota: 1,
         socialUsed: 0,
         socialQuota: 2,
       },
-      packUsed: 0,
-      packQuota: 4,
       recentPayments: [
         {
           id: "pay-1",
@@ -224,7 +216,7 @@ export async function getAdminBusinessDetails(
   const { data: business, error } = await supabase
     .from("business_accounts")
     .select(
-      "id, profile_id, type, name, status, created_at, legal_name, cui, billing_address, billing_city, billing_county, billing_postal_code, billing_country, addon_feed_posts_quota, addon_feed_posts_used"
+      "id, profile_id, type, name, status, created_at, legal_name, cui, billing_address, billing_city, billing_county, billing_postal_code, billing_country"
     )
     .eq("id", businessAccountId)
     .single();
@@ -238,7 +230,7 @@ export async function getAdminBusinessDetails(
   const { data: sub } = await supabase
     .from("subscriptions")
     .select(
-      "id, status, billing_type, current_period_end, cancel_at_period_end, stripe_subscription_id, used_promoted_events, quota_promoted_events, used_feed_posts, quota_feed_posts, used_newsletters, quota_newsletters, used_social_posts, quota_social_posts"
+      "id, status, billing_type, current_period_end, cancel_at_period_end, stripe_subscription_id, used_promoted_events, quota_promoted_events, used_newsletters, quota_newsletters, used_social_posts, quota_social_posts"
     )
     .eq("business_account_id", businessAccountId)
     .maybeSingle();
@@ -277,16 +269,12 @@ export async function getAdminBusinessDetails(
             !sub.cancel_at_period_end,
           promotedUsed: sub.used_promoted_events,
           promotedQuota: sub.quota_promoted_events,
-          postsUsed: sub.used_feed_posts,
-          postsQuota: sub.quota_feed_posts,
           newslettersUsed: sub.used_newsletters,
           newslettersQuota: sub.quota_newsletters,
           socialUsed: sub.used_social_posts,
           socialQuota: sub.quota_social_posts,
         }
       : null,
-    packUsed: business.addon_feed_posts_used,
-    packQuota: business.addon_feed_posts_quota,
     recentPayments: (payments ?? []).map((p) => ({
       id: p.id,
       productType: p.product_type,

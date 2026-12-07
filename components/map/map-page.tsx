@@ -191,13 +191,60 @@ function MapFilters({
   );
 }
 
+const PIN_SIZE_PX = 14;
+const PROMOTED_PIN_SIZE_PX = 26;
+const COINCIDENT_PIN_GAP_PX = 8;
+
+function pinSizePx(event: Pick<EventListItem, "isPromoted">) {
+  return event.isPromoted ? PROMOTED_PIN_SIZE_PX : PIN_SIZE_PX;
+}
+
+function coordinateKey(event: Pick<EventListItem, "lat" | "lng">) {
+  return `${event.lat.toFixed(5)},${event.lng.toFixed(5)}`;
+}
+
+/** Pixel offsets so events at the same venue sit in a centered horizontal row. */
+function coincidentMarkerOffsets(
+  events: EventListItem[]
+): Map<string, [number, number]> {
+  const groups = new Map<string, EventListItem[]>();
+  for (const event of events) {
+    const key = coordinateKey(event);
+    const group = groups.get(key);
+    if (group) group.push(event);
+    else groups.set(key, [event]);
+  }
+
+  const offsets = new Map<string, [number, number]>();
+  for (const group of groups.values()) {
+    const sorted = [...group].sort((a, b) => a.id.localeCompare(b.id));
+    if (sorted.length === 1) {
+      offsets.set(sorted[0].id, [0, 0]);
+      continue;
+    }
+
+    const sizes = sorted.map(pinSizePx);
+    const total =
+      sizes.reduce((sum, size) => sum + size, 0) +
+      COINCIDENT_PIN_GAP_PX * (sorted.length - 1);
+    let cursor = -total / 2;
+    sorted.forEach((event, index) => {
+      const size = sizes[index];
+      offsets.set(event.id, [cursor + size / 2, 0]);
+      cursor += size + COINCIDENT_PIN_GAP_PX;
+    });
+  }
+
+  return offsets;
+}
+
 function styleFireflyPin(
   span: HTMLElement,
   event: EventListItem,
   index: number,
   isActive: boolean
 ) {
-  const size = event.isPromoted ? 26 : 14;
+  const size = pinSizePx(event);
   span.style.width = `${size}px`;
   span.style.height = `${size}px`;
   span.style.overflow = "visible";
@@ -301,8 +348,11 @@ function MapCanvas({
         }
       }
 
+      const offsets = coincidentMarkerOffsets(filtered);
+
       filtered.forEach((event, index) => {
         const isActive = activeIdRef.current === event.id;
+        const offset = offsets.get(event.id) ?? [0, 0];
         let marker = markersRef.current.get(event.id);
 
         if (!marker) {
@@ -335,10 +385,12 @@ function MapCanvas({
 
           marker = new maplibregl.Marker({ element: button, anchor: "center" })
             .setLngLat([event.lng, event.lat])
+            .setOffset(offset)
             .addTo(map);
           markersRef.current.set(event.id, marker);
         } else {
           marker.setLngLat([event.lng, event.lat]);
+          marker.setOffset(offset);
         }
 
         const span = marker.getElement().querySelector(".firefly-pin");

@@ -119,9 +119,6 @@ export async function AdminPromotionsTable({
                   <th className="px-4 py-3 font-medium">{t("colStatus")}</th>
                   <th className="px-4 py-3 font-medium">{t("colRenews")}</th>
                   <th className="px-4 py-3 font-medium">{tCommon("promoted")}</th>
-                  <th className="px-4 py-3 font-medium">
-                    {t("colWhatDidYouMiss")}
-                  </th>
                   <th className="px-4 py-3 font-medium">{t("colNewsletters")}</th>
                   <th className="px-4 py-3 font-medium">{t("colSocial")}</th>
                   <th className="px-4 py-3 font-medium">
@@ -174,17 +171,6 @@ export async function AdminPromotionsTable({
                     </td>
                     <td className="px-4 py-3 text-muted-foreground">
                       {sub.promotedUsed}/{sub.promotedQuota}
-                    </td>
-                    <td className="px-4 py-3 text-muted-foreground">
-                      <div>
-                        {sub.postsUsed}/{sub.postsQuota}
-                      </div>
-                      <div className="text-xs text-muted-foreground/70">
-                        {t("packQuotaShort", {
-                          used: sub.packUsed,
-                          quota: sub.packQuota,
-                        })}
-                      </div>
                     </td>
                     <td className="px-4 py-3 text-muted-foreground">
                       {sub.newslettersUsed}/{sub.newslettersQuota}

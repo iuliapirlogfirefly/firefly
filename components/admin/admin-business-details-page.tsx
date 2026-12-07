@@ -123,19 +123,7 @@ export function AdminBusinessDetailsPage({ details }: Props) {
           {t("subscriptionTitle")}
         </h2>
         {!sub ? (
-          <div className="space-y-2">
-            <p className="text-sm text-muted-foreground">{t("noSubscription")}</p>
-            <dl className="grid gap-2 text-sm sm:grid-cols-2">
-              <div>
-                <dt className="text-muted-foreground">
-                  {t("colWhatDidYouMissPack")}
-                </dt>
-                <dd>
-                  {details.packUsed}/{details.packQuota}
-                </dd>
-              </div>
-            </dl>
-          </div>
+          <p className="text-sm text-muted-foreground">{t("noSubscription")}</p>
         ) : (
           <>
             <dl className="grid gap-2 text-sm sm:grid-cols-2">
@@ -181,22 +169,6 @@ export function AdminBusinessDetailsPage({ details }: Props) {
                 <dt className="text-muted-foreground">{tCommon("promoted")}</dt>
                 <dd>
                   {sub.promotedUsed}/{sub.promotedQuota}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">
-                  {t("colWhatDidYouMiss")}
-                </dt>
-                <dd>
-                  {sub.postsUsed}/{sub.postsQuota}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">
-                  {t("colWhatDidYouMissPack")}
-                </dt>
-                <dd>
-                  {details.packUsed}/{details.packQuota}
                 </dd>
               </div>
               <div>

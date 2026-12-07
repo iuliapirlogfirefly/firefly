@@ -6,8 +6,7 @@ import type {
   EventListItem,
   EventsGeoJSON,
 } from "@/types/events";
-import { eventImages, landingImages } from "@/lib/landing/images";
-import type { FeedPostItem } from "@/lib/queries/feed";
+import { eventImages } from "@/lib/landing/images";
 import { getDateRange } from "@/lib/filters/event-filters";
 import { eventsToGeoJSON } from "@/lib/maps/geojson";
 import { isEventExpired } from "@/lib/utils/event-expiry";
@@ -523,123 +522,6 @@ export function getMockCalendarEvents(
   }));
 }
 
-export function getMockFeedPosts(locale: Locale): FeedPostItem[] {
-  const ro = locale === "ro";
-
-  return [
-    {
-      id: "mock-post-1",
-      category: "party_updates",
-      title: ro ? "SOLD OUT — Techno Night" : "SOLD OUT — Techno Night",
-      description: ro
-        ? "Ultimele bilete au dispărut în 40 de minute. Urmărește feed-ul pentru surprize la ușă."
-        : "Last tickets gone in 40 minutes. Watch the feed for door surprises.",
-      mediaUrl: eventImages.event1,
-      publishedAt: new Date(Date.now() - 45 * 60 * 1000).toISOString(),
-    },
-    {
-      id: "mock-post-2",
-      category: "nightlife_chaos",
-      title: ro ? "Deja aglomerat la Doors" : "Crowded already at Doors",
-      description: ro
-        ? "Coada întoarce colțul pe Academiei. Dacă nu ești în listă, ia-ți timp."
-        : "The queue wraps around the corner on Academiei. If you're not on the list, budget time.",
-      mediaUrl: landingImages.editorialCrowd,
-      publishedAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-    },
-    {
-      id: "mock-post-3",
-      category: "party_updates",
-      title: ro ? "Guest surprise: ANNA" : "Guest surprise: ANNA",
-      description: ro
-        ? "Lineup-ul de la Subterra tocmai a primit un upgrade neanunțat. Set de închidere."
-        : "Subterra's lineup just got an unannounced upgrade. Closing set incoming.",
-      mediaUrl: eventImages.event2,
-      publishedAt: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
-    },
-    {
-      id: "mock-post-4",
-      category: "nightlife_news",
-      title: ro ? "Deschidere rooftop nou" : "New rooftop opening",
-      description: ro
-        ? "Sky Lounge deschide sezonul de vară vineri. Prima seară: sunset afro house."
-        : "Sky Lounge kicks off summer season Friday. Opening night: sunset afro house.",
-      mediaUrl: eventImages.event4,
-      publishedAt: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(),
-    },
-    {
-      id: "mock-post-5",
-      category: "nightlife_chaos",
-      title: ro ? "Sondaj: cel mai bun after?" : "Poll: best afterparty?",
-      description: ro
-        ? "Votează în story — câștigătorul primește listă la următoarea petrecere."
-        : "Vote in stories — winner gets on the list for the next party.",
-      mediaUrl: null,
-      publishedAt: new Date(Date.now() - 14 * 60 * 60 * 1000).toISOString(),
-    },
-    {
-      id: "mock-post-6",
-      category: "party_updates",
-      title: ro ? "Ultimele mese libere" : "Last tables available",
-      description: ro
-        ? "Mai sunt 3 mese la petrecerea de diseară. Rezervă înainte de 22:00."
-        : "3 tables left for tonight's party. Reserve before 10pm.",
-      mediaUrl: eventImages.event3,
-      publishedAt: new Date(Date.now() - 20 * 60 * 60 * 1000).toISOString(),
-    },
-    {
-      id: "mock-post-7",
-      category: "nightlife_news",
-      title: ro ? "Collab: Kulturhaus × local collective" : "Collab: Kulturhaus × local collective",
-      description: ro
-        ? "O serie de 4 seri în grădină începe luna viitoare. Lineup complet joi."
-        : "A 4-night garden series starts next month. Full lineup drops Thursday.",
-      mediaUrl: landingImages.editorialDj,
-      publishedAt: new Date(Date.now() - 28 * 60 * 60 * 1000).toISOString(),
-    },
-    {
-      id: "mock-post-8",
-      category: "nightlife_chaos",
-      title: ro ? "Hot take: techno înainte de 1" : "Hot take: techno before 1am",
-      description: ro
-        ? "Dezbaterie aprinsă în comentarii. Echipa Firefly rămâne neutră — dar dansează."
-        : "Heated debate in the comments. Team Firefly stays neutral — but dancing.",
-      mediaUrl: landingImages.editorialStreet,
-      publishedAt: new Date(Date.now() - 36 * 60 * 60 * 1000).toISOString(),
-    },
-    {
-      id: "mock-post-9",
-      category: "party_updates",
-      title: ro ? "Afterhours mutat la Guesthouse" : "Afterhours moved to Guesthouse",
-      description: ro
-        ? "Doors se închide la 05:00. Continui pe Academiei — listă până la 05:30."
-        : "Doors closes at 5am. Continue on Academiei — list until 5:30.",
-      mediaUrl: landingImages.heroCrowd,
-      publishedAt: new Date(Date.now() - 90 * 60 * 1000).toISOString(),
-    },
-    {
-      id: "mock-post-10",
-      category: "nightlife_chaos",
-      title: ro ? "Ploaia vs rooftop: cine a câștigat?" : "Rain vs rooftop: who won?",
-      description: ro
-        ? "Sky Lounge a ținut deschis. Crowd-ul a dansat ud, nimeni nu a plecat."
-        : "Sky Lounge stayed open. The crowd danced wet, nobody left.",
-      mediaUrl: landingImages.editorialStreet,
-      publishedAt: new Date(Date.now() - 7 * 60 * 60 * 1000).toISOString(),
-    },
-    {
-      id: "mock-post-11",
-      category: "party_updates",
-      title: ro ? "B2B neanunțat la Expirat" : "Unannounced B2B at Expirat",
-      description: ro
-        ? "Doi headlineri pe aceeași masă după 3. Fără anunț, fără encore — doar mix."
-        : "Two headliners on the same decks after 3. No announcement, no encore — just the mix.",
-      mediaUrl: landingImages.editorialDj,
-      publishedAt: new Date(Date.now() - 11 * 60 * 60 * 1000).toISOString(),
-    },
-  ];
-}
-
 export function getMockSavedEvents(locale: Locale): EventListItem[] {
   return ["mock-1", "mock-4", "mock-7"]
     .map((id) => MOCK_EVENT_ROWS.find((e) => e.id === id)!)
@@ -667,176 +549,12 @@ export function getMockAdminEventRow(id: string): EventRow | null {
   );
 }
 
-const MOCK_ADMIN_FEED_POSTS = [
-  {
-    id: "mock-pending-post-1",
-    category: "nightlife_news" as const,
-    status: "pending",
-    mediaUrl: landingImages.editorialDj,
-    createdAt: new Date().toISOString(),
-    publishedAt: null as string | null,
-    rejectionReason: null as string | null,
-    businessAccountId: MOCK_BUSINESS_ACCOUNT_ID,
-    businessName: "Control Club",
-    translations: {
-      en: {
-        title: "Resident DJ announcement",
-        description: "A new resident joins the Friday lineup.",
-      },
-      ro: {
-        title: "Anunț DJ resident",
-        description: "Un nou resident se alătură lineup-ului de vineri.",
-      },
-    },
-  },
-  {
-    id: "mock-pending-post-2",
-    category: "party_updates" as const,
-    status: "pending",
-    mediaUrl: null as string | null,
-    createdAt: new Date().toISOString(),
-    publishedAt: null as string | null,
-    rejectionReason: null as string | null,
-    businessAccountId: MOCK_BUSINESS_ACCOUNT_ID,
-    businessName: "Control Club",
-    translations: {
-      en: {
-        title: "Doors time change",
-        description: "Party now starts at 11:30pm instead of 11pm.",
-      },
-      ro: {
-        title: "Schimbare oră deschidere",
-        description: "Petrecerea începe la 23:30 în loc de 23:00.",
-      },
-    },
-  },
-  {
-    id: "mock-draft-post-1",
-    category: "club_moments" as const,
-    status: "draft",
-    mediaUrl: landingImages.editorialStreet,
-    createdAt: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
-    publishedAt: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
-    rejectionReason: null as string | null,
-    businessAccountId: null as string | null,
-    businessName: null as string | null,
-    translations: {
-      en: {
-        title: "Unpublished club moment",
-        description: "Taken off the missed feed until it is ready again.",
-      },
-      ro: {
-        title: "Moment de club nepublicat",
-        description: "Scos din feed-ul missed până e gata din nou.",
-      },
-    },
-  },
-  {
-    id: "mock-rejected-post-1",
-    category: "nightlife_chaos" as const,
-    status: "rejected",
-    mediaUrl: null as string | null,
-    createdAt: new Date(Date.now() - 26 * 60 * 60 * 1000).toISOString(),
-    publishedAt: null as string | null,
-    rejectionReason: "Needs a clearer photo and less promotional copy.",
-    businessAccountId: MOCK_BUSINESS_ACCOUNT_ID,
-    businessName: "Control Club",
-    translations: {
-      en: {
-        title: "Promo dump",
-        description: "Come tonight, best night ever, tickets in bio.",
-      },
-      ro: {
-        title: "Promo generic",
-        description: "Vino diseară, cea mai tare noapte, bilete în bio.",
-      },
-    },
-  },
-];
-
-export function getMockAdminFeedPost(id: string) {
-  const pending = MOCK_ADMIN_FEED_POSTS.find((post) => post.id === id);
-  if (pending) return pending;
-
-  const published = getMockFeedPosts("en").find((post) => post.id === id);
-  if (!published) return null;
-
-  const ro = getMockFeedPosts("ro").find((post) => post.id === id);
-
-  return {
-    id: published.id,
-    category: published.category,
-    status: "published",
-    mediaUrl: published.mediaUrl,
-    createdAt: published.publishedAt,
-    publishedAt: published.publishedAt,
-    rejectionReason: null as string | null,
-    businessAccountId: MOCK_BUSINESS_ACCOUNT_ID,
-    businessName: "Control Club",
-    translations: {
-      en: { title: published.title, description: published.description },
-      ro: ro
-        ? { title: ro.title, description: ro.description }
-        : undefined,
-    },
-  };
-}
-
 export function getMockBusinessEvents(locale: Locale) {
   return MOCK_BUSINESS_EVENT_ROWS.map((e) => ({
     ...mapRowToListItem(e, locale),
     status: e.status,
     rejectionReason: e.rejection_reason,
   }));
-}
-
-function localizeAdminFeedPost(
-  post: (typeof MOCK_ADMIN_FEED_POSTS)[number],
-  locale: Locale
-) {
-  const localized =
-    locale === "ro" && post.translations.ro
-      ? post.translations.ro
-      : post.translations.en;
-
-  return {
-    id: post.id,
-    category: post.category,
-    title: localized.title,
-    description: localized.description,
-    mediaUrl: post.mediaUrl,
-    publishedAt: post.publishedAt,
-    createdAt: post.createdAt,
-    status: post.status,
-    rejectionReason: post.rejectionReason,
-    businessName: post.businessName,
-  };
-}
-
-export function getMockPendingFeedPosts(locale: Locale) {
-  return MOCK_ADMIN_FEED_POSTS.filter((post) => post.status === "pending").map(
-    (post) => localizeAdminFeedPost(post, locale)
-  );
-}
-
-export function getMockAllAdminFeedPosts(locale: Locale) {
-  const catalog = MOCK_ADMIN_FEED_POSTS.map((post) =>
-    localizeAdminFeedPost(post, locale)
-  );
-  const published = getMockFeedPosts(locale).map((post) => ({
-    id: post.id,
-    category: post.category,
-    title: post.title,
-    description: post.description,
-    mediaUrl: post.mediaUrl,
-    publishedAt: post.publishedAt,
-    createdAt: post.publishedAt,
-    status: "published",
-    rejectionReason: null as string | null,
-    businessName: "Control Club",
-  }));
-
-  return [...catalog, ...published];
 }
 
 export function getMockAdminAnalytics() {
@@ -857,12 +575,11 @@ export function getMockAdminAnalytics() {
     },
     activePromotions: 5,
     activeSubscriptions: 12,
-    totalRevenueCents: 284500,
+    totalRevenueCents: 244500,
     currency: "ron",
     revenueBreakdown: [
       { key: "subscription", label: "Premium Monthly", amountCents: 120000 },
       { key: "event_boost", label: "Promoted Event", amountCents: 90000 },
-      { key: "feed_post", label: "What did you missed post", amountCents: 40000 },
       { key: "newsletter", label: "Newsletter Inclusion", amountCents: 24000 },
       { key: "social_media", label: "Social Media Post", amountCents: 10500 },
     ],
@@ -1037,19 +754,6 @@ export function getMockPromotions() {
       deliveryUrl: null as string | null,
       deliveryNotes: null as string | null,
       invoicedAt: "2026-04-08T12:00:00.000Z" as string | null,
-    },
-    {
-      id: "promo-2",
-      name: "Feed post highlight",
-      venue: "Subterra",
-      type: "feed_post",
-      expiresAt: "2026-04-08",
-      status: "active",
-      createdAt: "2026-04-01T10:00:00.000Z",
-      fulfilledAt: null as string | null,
-      deliveryUrl: null as string | null,
-      deliveryNotes: null as string | null,
-      invoicedAt: null as string | null,
     },
     {
       id: "promo-3",

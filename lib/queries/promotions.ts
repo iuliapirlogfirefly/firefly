@@ -49,14 +49,10 @@ export type AdminSubscriptionRow = {
   paymentFailed: boolean;
   promotedUsed: number;
   promotedQuota: number;
-  postsUsed: number;
-  postsQuota: number;
   newslettersUsed: number;
   newslettersQuota: number;
   socialUsed: number;
   socialQuota: number;
-  packUsed: number;
-  packQuota: number;
   invoiced: boolean;
 };
 
@@ -81,8 +77,6 @@ export type BusinessSubscriptionInfo = {
   canManageBilling: boolean;
   promotedUsed: number;
   promotedQuota: number;
-  postsUsed: number;
-  postsQuota: number;
   newslettersUsed: number;
   newslettersQuota: number;
   socialUsed: number;
@@ -111,7 +105,7 @@ export async function getBusinessPromotions(
     if (businessAccountId !== MOCK_BUSINESS_ACCOUNT_ID) return [];
 
     return getMockPromotions()
-      .filter((p) => p.venue === "Control Club" && p.status === "active" && p.type !== "feed_post")
+      .filter((p) => p.venue === "Control Club" && p.status === "active")
       .map((p) => ({
         id: p.id,
         type: p.type as PromotionType,
@@ -137,7 +131,7 @@ export async function getBusinessPromotions(
 
   if (error) throw error;
 
-  const rows = (promotions ?? []).filter((p) => p.type !== "feed_post");
+  const rows = promotions ?? [];
   const eventIds = rows
     .filter((p) => p.type === "event_boost")
     .map((p) => p.target_id);
@@ -195,8 +189,6 @@ export async function getBusinessSubscription(
       canManageBilling: true,
       promotedUsed: 2,
       promotedQuota: SUBSCRIPTION_QUOTAS.quota_promoted_events,
-      postsUsed: 1,
-      postsQuota: SUBSCRIPTION_QUOTAS.quota_feed_posts,
       newslettersUsed: 0,
       newslettersQuota: SUBSCRIPTION_QUOTAS.quota_newsletters,
       socialUsed: 0,
@@ -212,7 +204,7 @@ export async function getBusinessSubscription(
   const { data: sub, error } = await supabase
     .from("subscriptions")
     .select(
-      "id, status, billing_type, current_period_end, cancel_at_period_end, stripe_subscription_id, stripe_customer_id, used_promoted_events, quota_promoted_events, used_feed_posts, quota_feed_posts, used_newsletters, quota_newsletters, used_social_posts, quota_social_posts"
+      "id, status, billing_type, current_period_end, cancel_at_period_end, stripe_subscription_id, stripe_customer_id, used_promoted_events, quota_promoted_events, used_newsletters, quota_newsletters, used_social_posts, quota_social_posts"
     )
     .eq("business_account_id", businessAccountId)
     .maybeSingle();
@@ -242,8 +234,6 @@ export async function getBusinessSubscription(
     canManageBilling: Boolean(sub.stripe_customer_id),
     promotedUsed: sub.used_promoted_events,
     promotedQuota: sub.quota_promoted_events,
-    postsUsed: sub.used_feed_posts,
-    postsQuota: sub.quota_feed_posts,
     newslettersUsed: sub.used_newsletters,
     newslettersQuota: sub.quota_newsletters,
     socialUsed: sub.used_social_posts,
@@ -260,9 +250,7 @@ export async function getAdminPromotions(
   if (shouldUseMockData()) {
     const { getMockPromotions } = await import("@/lib/mocks/data");
     return paginateItems(
-      getMockPromotions()
-        .filter((p) => p.type !== "feed_post")
-        .map((p) => ({
+      getMockPromotions().map((p) => ({
           id: p.id,
           businessName: p.venue,
           type: p.type as PromotionType,
@@ -288,7 +276,6 @@ export async function getAdminPromotions(
       { count: "exact" }
     )
     .eq("is_active", true)
-    .neq("type", "feed_post")
     .order("expires_at", { ascending: true })
     .range(from, to);
 
@@ -348,14 +335,10 @@ export async function getAdminSubscriptions(
           paymentFailed: false,
           promotedUsed: 2,
           promotedQuota: 4,
-          postsUsed: 1,
-          postsQuota: 4,
           newslettersUsed: 0,
           newslettersQuota: 1,
           socialUsed: 0,
           socialQuota: 2,
-          packUsed: 0,
-          packQuota: 4,
           invoiced: false,
         },
       ],
@@ -372,7 +355,7 @@ export async function getAdminSubscriptions(
   const { data: subscriptions, error, count } = await supabase
     .from("subscriptions")
     .select(
-      "id, status, billing_type, current_period_start, current_period_end, cancel_at_period_end, used_promoted_events, quota_promoted_events, used_feed_posts, quota_feed_posts, used_newsletters, quota_newsletters, used_social_posts, quota_social_posts, business_account_id, invoiced_at",
+      "id, status, billing_type, current_period_start, current_period_end, cancel_at_period_end, used_promoted_events, quota_promoted_events, used_newsletters, quota_newsletters, used_social_posts, quota_social_posts, business_account_id, invoiced_at",
       { count: "exact" }
     )
     .in("status", [...SUBSCRIPTION_STATUSES])
@@ -387,9 +370,7 @@ export async function getAdminSubscriptions(
     businessIds.length > 0
       ? await supabase
           .from("business_accounts")
-          .select(
-            "id, name, addon_feed_posts_quota, addon_feed_posts_used"
-          )
+          .select("id, name")
           .in("id", businessIds)
       : { data: [] };
   const businessMap = new Map((businesses ?? []).map((b) => [b.id, b]));
@@ -408,14 +389,10 @@ export async function getAdminSubscriptions(
         paymentFailed: isPaymentFailedStatus(s.status),
         promotedUsed: s.used_promoted_events,
         promotedQuota: s.quota_promoted_events,
-        postsUsed: s.used_feed_posts,
-        postsQuota: s.quota_feed_posts,
         newslettersUsed: s.used_newsletters,
         newslettersQuota: s.quota_newsletters,
         socialUsed: s.used_social_posts,
         socialQuota: s.quota_social_posts,
-        packUsed: business?.addon_feed_posts_used ?? 0,
-        packQuota: business?.addon_feed_posts_quota ?? 0,
         invoiced: isInvoicedForCurrentPeriod(
           s.invoiced_at,
           s.current_period_start

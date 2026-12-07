@@ -11,7 +11,6 @@ import {
   getBusinessSubscription,
 } from "@/lib/queries/promotions";
 import { reconcileCheckoutReturn } from "@/lib/billing/return";
-import { getFeedPostCreditBalance } from "@/lib/stripe/feed-post-credits";
 import { shouldUseMockData, isSupabaseConfigured } from "@/lib/supabase/config";
 
 type Props = {
@@ -54,32 +53,19 @@ async function PromotionsContent({
       ? "event_boost"
       : undefined;
 
-  const [promotions, subscription, events, feedPostCredits] = businessId
+  const [promotions, subscription, events] = businessId
     ? await Promise.all([
         getBusinessPromotions(businessId, locale),
         getBusinessSubscription(businessId),
         getBusinessEvents(businessId, locale),
-        getFeedPostCreditBalance(businessId),
       ])
-    : [
-        [],
-        null,
-        [],
-        {
-          premiumUsed: 0,
-          premiumQuota: 0,
-          packUsed: 0,
-          packQuota: 0,
-          remaining: 0,
-        },
-      ];
+    : [[], null, []];
 
   return (
     <BusinessPromotionsPage
       promotions={promotions}
       subscription={subscription}
       events={events}
-      feedPostCredits={feedPostCredits}
       initialBoost={initialBoost}
       initialTarget={resolvedSearchParams.target}
       hasBusinessAccount={Boolean(businessId)}

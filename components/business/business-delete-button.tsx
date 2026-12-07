@@ -5,15 +5,13 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { deleteBusinessEvent } from "@/lib/actions/events";
-import { deleteBusinessFeedPost } from "@/lib/actions/business";
 
 type Props = {
-  kind: "event" | "post";
   id: string;
   isLive: boolean;
 };
 
-export function BusinessDeleteButton({ kind, id, isLive }: Props) {
+export function BusinessDeleteButton({ id, isLive }: Props) {
   const t = useTranslations("business");
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -30,10 +28,7 @@ export function BusinessDeleteButton({ kind, id, isLive }: Props) {
     setPending(true);
     setError(null);
 
-    const result =
-      kind === "event"
-        ? await deleteBusinessEvent(id)
-        : await deleteBusinessFeedPost(id);
+    const result = await deleteBusinessEvent(id);
 
     if (!result.success) {
       setPending(false);
@@ -57,7 +52,7 @@ export function BusinessDeleteButton({ kind, id, isLive }: Props) {
       </button>
       <ConfirmDialog
         open={open}
-        title={kind === "event" ? t("deleteEventTitle") : t("deletePostTitle")}
+        title={t("deleteEventTitle")}
         description={t("deleteWarning")}
         extraDescription={isLive ? t("deleteLiveWarning") : undefined}
         confirmLabel={t("deleteConfirm")}

@@ -112,17 +112,6 @@ export type CreateEventInput = {
 
 export type UpdateEventInput = Partial<CreateEventInput>;
 
-export type CreateFeedPostInput = {
-  category: import("./index").FeedPostCategory;
-  translations: {
-    en: { title: string; description: string };
-    ro?: { title?: string; description?: string };
-  };
-  mediaUrl?: string;
-};
-
-export type UpdateFeedPostInput = CreateFeedPostInput;
-
 export type SessionInfo = {
   userId: string | null;
   role: import("./index").UserRole | "guest";

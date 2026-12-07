@@ -51,7 +51,6 @@
     },
     "products": {
       "event_boost": "Eveniment promovat",
-      "feed_post": "Pachet What Did You Miss? (4 postări)",
       "newsletter": "Includere în newsletter",
       "social_media": "Conținut social media",
       "premium": "Abonament Premium"
@@ -254,7 +253,7 @@
     "openDashboard": "Deschide dashboard-ul",
     "promotionsSoon": "Curând",
     "promotionsComingSoonTitle": "În curând",
-    "promotionsComingSoonBody": "Boost-urile, Premium și postările What Did You Miss se deblochează când harta se aprinde. Până atunci poți pregăti evenimente."
+    "promotionsComingSoonBody": "Boost-urile și Premium se deblochează când harta se aprinde. Până atunci poți pregăti evenimente."
   },
   "newsletter": {
     "sectionLabel": "Newsletter",
@@ -410,7 +409,7 @@
   },
   "premium": {
     "cardTitle": "Premium Subscription (doar o lună)",
-    "included": "4 evenimente promovate, 4 postări What Did You Miss, 1 newsletter, 2 postări social media în această lună.",
+    "included": "4 evenimente promovate, profil Hosts, 1 newsletter și 2 postări social media în această lună.",
     "continueToCheckout": "Continuă către plată",
     "mustAcceptLegal": "Te rugăm să accepți Termenii și Condițiile și Politica de Confidențialitate.",
     "redirecting": "Redirecționare către checkout…",
@@ -781,6 +780,10 @@
     "packAndPremiumSlots": "Pachet {packUsed}/{packQuota} · Premium {premiumUsed}/{premiumQuota}",
     "planNewsletter": "Pune locația ta în newsletter-ul săptămânal Firefly.",
     "planSocialMedia": "Postare dedicată pe canalele social Firefly.",
+    "hostMonthTitle": "Hosts · 30 de zile",
+    "hostYearTitle": "Hosts · 12 luni",
+    "planHostMonth": "Profilul tău public pe pagina Hosts, timp de 30 de zile.",
+    "planHostYear": "Profilul tău public pe pagina Hosts, timp de 12 luni.",
     "priceLei": "{amount} lei",
     "applying": "Se aplică…",
     "useIncludedSlot": "Folosește slotul inclus ({count} rămase)",

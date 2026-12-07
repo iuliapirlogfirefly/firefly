@@ -38,22 +38,8 @@ export type EventStatus =
 
 export type EventSource = "business" | "admin";
 
-export type FeedPostCategory =
-  | "party_updates"
-  | "nightlife_news"
-  | "nightlife_chaos"
-  | "club_moments";
-
-export type FeedPostStatus =
-  | "draft"
-  | "pending"
-  | "approved"
-  | "published"
-  | "rejected";
-
 export type PromotionType =
   | "event_boost"
-  | "feed_post"
   | "newsletter"
   | "social_media";
 
@@ -64,7 +50,7 @@ export type AnalyticsType =
   | "ticket_click"
   | "share";
 
-export type AnalyticsEntityType = "event" | "feed_post" | "host";
+export type AnalyticsEntityType = "event" | "host";
 
 export type Genre =
   | "techno"

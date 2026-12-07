@@ -196,7 +196,6 @@ function buildRevenueBreakdown(
   const order = [
     "subscription",
     "event_boost",
-    "feed_post",
     "newsletter",
     "social_media",
   ];
@@ -218,7 +217,7 @@ function buildRevenueBreakdown(
 }
 
 async function countAnalytics(
-  entityType: "event" | "feed_post",
+  entityType: "event",
   entityIds?: string[],
   range?: { start: string; end: string }
 ): Promise<AnalyticsCounts> {
@@ -295,7 +294,7 @@ async function sumRevenueInRange(range: {
 }
 
 async function groupAnalyticsByEntity(
-  entityType: "event" | "feed_post",
+  entityType: "event",
   entityIds: string[]
 ): Promise<Map<string, AnalyticsCounts>> {
   const byEntity = new Map<string, AnalyticsCounts>();

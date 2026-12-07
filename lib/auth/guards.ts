@@ -12,7 +12,6 @@ const PUBLIC_PATHS = [
   "/map",
   "/calendar",
   "/feed",
-  "/missed",
   "/hosts",
   "/events",
   "/unsubscribe/newsletter",

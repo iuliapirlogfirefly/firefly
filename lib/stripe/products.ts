@@ -5,11 +5,6 @@ export const PROMOTION_PRICES: Record<
   { amount: number; currency: "ron"; label: string }
 > = {
   event_boost: { amount: 15000, currency: "ron", label: "Promoted Event" },
-  feed_post: {
-    amount: 10000,
-    currency: "ron",
-    label: "What Did You Miss? Pack (4 posts)",
-  },
   newsletter: { amount: 15000, currency: "ron", label: "Newsletter Inclusion" },
   social_media: {
     amount: 15000,
@@ -20,12 +15,9 @@ export const PROMOTION_PRICES: Record<
 
 export const SUBSCRIPTION_QUOTAS = {
   quota_promoted_events: 4,
-  quota_feed_posts: 4,
   quota_newsletters: 1,
   quota_social_posts: 2,
 };
-
-export const FEED_POST_PACK_SIZE = 4;
 
 export const PROMOTION_DURATION_DAYS = 7;
 

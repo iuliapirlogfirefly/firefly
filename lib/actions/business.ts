@@ -1,19 +1,12 @@
 "use server";
 
 import { z } from "zod";
-import { updateTag } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { getSession, requireAuth } from "@/lib/auth/session";
-import {
-  consumeFeedPostCredit,
-  restoreFeedPostCredit,
-} from "@/lib/stripe/feed-post-credits";
 import { success, failure } from "@/lib/utils/action-result";
 import { supabaseDisabled } from "@/lib/utils/supabase-guard";
 import type { ActionResult, BusinessBillingInfo, BusinessType } from "@/types";
-import type { CreateFeedPostInput, UpdateFeedPostInput } from "@/types/events";
 
 const billingInfoSchema = z.object({
   legalName: z.string().min(2).max(200),
@@ -169,143 +162,6 @@ export async function updateBusinessBilling(
   } catch (e) {
     return failure(
       e instanceof Error ? e.message : "Failed to update billing info"
-    );
-  }
-}
-
-export async function submitFeedPost(
-  data: CreateFeedPostInput
-): Promise<ActionResult<{ id: string }>> {
-  const disabled = supabaseDisabled<{ id: string }>();
-  if (disabled) return disabled;
-
-  try {
-    const session = await getSession();
-    if (!session.businessAccountId) {
-      return failure("Business account required");
-    }
-
-    const admin = createAdminClient();
-    const credit = await consumeFeedPostCredit(
-      admin,
-      session.businessAccountId
-    );
-    if (!credit) {
-      return failure(
-        "No What Did You Miss slots remaining. Buy a 4-post pack or upgrade to Premium."
-      );
-    }
-
-    const { data: post, error } = await admin
-      .from("feed_posts")
-      .insert({
-        business_account_id: session.businessAccountId,
-        category: data.category,
-        status: "pending",
-        translations: data.translations,
-        media_url: data.mediaUrl ?? null,
-      })
-      .select("id")
-      .single();
-
-    if (error) {
-      await restoreFeedPostCredit(admin, session.businessAccountId);
-      return failure(error.message);
-    }
-    return success({ id: post.id });
-  } catch (e) {
-    return failure(e instanceof Error ? e.message : "Failed to submit What Did You Miss post");
-  }
-}
-
-export async function updateFeedPost(
-  id: string,
-  data: UpdateFeedPostInput
-): Promise<ActionResult> {
-  const disabled = supabaseDisabled();
-  if (disabled) return disabled;
-
-  try {
-    const session = await getSession();
-    if (!session.businessAccountId) {
-      return failure("Business account required");
-    }
-
-    const supabase = await createClient();
-
-    const { data: existing } = await supabase
-      .from("feed_posts")
-      .select("id, business_account_id, status")
-      .eq("id", id)
-      .single();
-
-    if (!existing || existing.business_account_id !== session.businessAccountId) {
-      return failure("Post not found");
-    }
-
-    const wasPublished = existing.status === "published";
-
-    const { data: updated, error } = await supabase
-      .from("feed_posts")
-      .update({
-        category: data.category,
-        translations: data.translations,
-        media_url: data.mediaUrl ?? null,
-        status: "pending",
-        rejection_reason: null,
-      })
-      .eq("id", id)
-      .eq("business_account_id", session.businessAccountId)
-      .select("id")
-      .maybeSingle();
-
-    if (error) return failure(error.message);
-    if (!updated) return failure("Post could not be updated");
-
-    if (wasPublished) {
-      updateTag("feed");
-    }
-
-    return success(undefined);
-  } catch (e) {
-    return failure(e instanceof Error ? e.message : "Failed to update What Did You Miss post");
-  }
-}
-
-export async function deleteBusinessFeedPost(id: string): Promise<ActionResult> {
-  const disabled = supabaseDisabled();
-  if (disabled) return disabled;
-
-  try {
-    const session = await getSession();
-    if (!session.businessAccountId) {
-      return failure("Business account required");
-    }
-
-    const supabase = await createClient();
-    const { data: existing } = await supabase
-      .from("feed_posts")
-      .select("id, business_account_id, status, published_at")
-      .eq("id", id)
-      .single();
-
-    if (!existing || existing.business_account_id !== session.businessAccountId) {
-      return failure("Post not found");
-    }
-
-    const { error } = await supabase.from("feed_posts").delete().eq("id", id);
-    if (error) return failure(error.message);
-
-    if (existing.status === "pending" && !existing.published_at) {
-      const admin = createAdminClient();
-      await restoreFeedPostCredit(admin, session.businessAccountId);
-    }
-
-    updateTag("feed");
-    return success(undefined);
-  } catch (e) {
-    return failure(
-      e instanceof Error ? e.message : "Failed to delete What Did You Miss post"
     );
   }
 }

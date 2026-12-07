@@ -1,10 +1,8 @@
-import { redirect } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { FeedPageClient } from "@/components/feed/feed-page";
 import { parseEventFilters } from "@/lib/filters/event-filters";
 import { getEvents } from "@/lib/queries/events";
 import { generatePageMetadata } from "@/lib/seo/metadata";
-import { parseFeedView } from "@/lib/utils/feed-filters";
 
 export const revalidate = 300;
 
@@ -38,10 +36,6 @@ export default async function FeedPage({ params, searchParams }: Props) {
   const { locale } = await params;
   const resolvedSearchParams = await searchParams;
   setRequestLocale(locale);
-
-  if (parseFeedView(resolvedSearchParams.view) === "missed") {
-    redirect(`/${locale}/missed`);
-  }
 
   const filters = parseEventFilters(resolvedSearchParams);
   const events = await getEvents(locale, filters);

@@ -104,14 +104,7 @@ async function deleteBusinessContent(
     .eq("business_account_id", businessAccountId);
   if (deleteEventsError) throw new Error(deleteEventsError.message);
 
-  const { error: deletePostsError } = await admin
-    .from("feed_posts")
-    .delete()
-    .eq("business_account_id", businessAccountId);
-  if (deletePostsError) throw new Error(deletePostsError.message);
-
   updateTag("events");
-  updateTag("feed");
 }
 
 async function revokeAndDeleteUser(userId: string) {

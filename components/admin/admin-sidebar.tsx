@@ -8,7 +8,6 @@ import {
   Megaphone,
   Menu,
   MessageSquare,
-  Newspaper,
   Package,
   Settings,
   Users,
@@ -21,7 +20,6 @@ import type { AdminPendingCounts } from "@/lib/queries/admin";
 const navItems = [
   { href: "/admin", key: "overview", icon: LayoutDashboard, countKey: null },
   { href: "/admin/events", key: "events", icon: CalendarDays, countKey: "pendingEvents" as const },
-  { href: "/admin/posts", key: "posts", icon: Newspaper, countKey: "pendingPosts" as const },
   { href: "/admin/users", key: "users", icon: Users, countKey: "pendingBusinesses" as const },
   { href: "/admin/messages", key: "messages", icon: MessageSquare, countKey: "unreadMessages" as const },
   { href: "/admin/promotions", key: "promotions", icon: Megaphone, countKey: null },

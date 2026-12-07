@@ -199,12 +199,6 @@ export function BusinessDashboard({ analytics, venueName }: Props) {
           {t("manageEvents")}
         </Link>
         <Link
-          href="/business/posts"
-          className="rounded-full border border-firefly/30 px-5 py-2.5 text-sm text-firefly hover:bg-firefly/10"
-        >
-          {t("posts")}
-        </Link>
-        <Link
           href="/business/promotions"
           className="rounded-full border border-firefly/30 px-5 py-2.5 text-sm text-firefly hover:bg-firefly/10"
         >
