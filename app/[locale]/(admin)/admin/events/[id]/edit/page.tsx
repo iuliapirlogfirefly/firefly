@@ -1,4 +1,5 @@
 import { EventForm } from "@/components/events/event-form";
+import { getLiveHostOptions } from "@/lib/queries/hosts";
 import { getAdminEventForEdit } from "@/lib/queries/events";
 import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
@@ -14,6 +15,7 @@ export default async function AdminEditEventPage({ params }: Props) {
 
   const event = await getAdminEventForEdit(id, locale);
   if (!event) notFound();
+  const hosts = await getLiveHostOptions(event.hostBusinessAccountId);
 
   const { id: eventId, status: _status, ...initial } = event;
 
@@ -32,7 +34,7 @@ export default async function AdminEditEventPage({ params }: Props) {
       </h1>
       <p className="mt-1 text-sm text-muted-foreground">{event.translations.en.title}</p>
       <div className="mt-8">
-        <EventForm mode="edit" eventId={eventId} initial={initial} />
+        <EventForm mode="edit" eventId={eventId} initial={initial} hosts={hosts} />
       </div>
     </div>
   );

@@ -6,6 +6,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getSession } from "@/lib/auth/session";
 import { hasBlockingPremium, isPremiumEntitled } from "@/lib/stripe/entitlement";
 import {
+  HOST_PROFILE_PRICES,
+  HOST_PROFILE_PRODUCT,
   PREMIUM_PRODUCT,
   PROMOTION_PRICES,
   SUBSCRIPTION_PRICE,
@@ -120,6 +122,7 @@ async function startNetopiaCheckout(params: {
   description: string;
   metadata: Record<string, string>;
   successQuery: string;
+  returnPath?: string;
 }): Promise<ActionResult<{ url: string }>> {
   if (!params.email) return failure("Business account required");
 
@@ -152,7 +155,8 @@ async function startNetopiaCheckout(params: {
 
   const appUrl = await getPublicAppUrl();
   const locale = params.locale === "ro" ? "ro" : "en";
-  const promotionsPath = `${appUrl}/${locale}/business/promotions`;
+  const returnPath = params.returnPath ?? "/business/promotions";
+  const promotionsPath = `${appUrl}/${locale}${returnPath}`;
   const name = splitPersonName(business.legal_name || business.name);
   const countryCode = business.billing_country || "RO";
   const amount = params.amountCents / 100;
@@ -266,6 +270,48 @@ export async function createCheckoutSession(
     });
   } catch (error) {
     return failure(error instanceof Error ? error.message : "Failed to create checkout");
+  }
+}
+
+export async function createHostProfileCheckout(options: {
+  plan: "month" | "year";
+  acceptedTerms: boolean;
+}): Promise<ActionResult<{ url: string }>> {
+  const disabled = supabaseDisabled<{ url: string }>();
+  if (disabled) return disabled;
+  if (!options.acceptedTerms) return failure(TERMS_REQUIRED_MESSAGE);
+
+  try {
+    const session = await getSession();
+    if (!session.businessAccountId) {
+      return failure("Business account required");
+    }
+
+    const price = HOST_PROFILE_PRICES[options.plan];
+    if (!price) return failure("Invalid Hosts plan");
+
+    const acceptedAt = new Date().toISOString();
+    return startNetopiaCheckout({
+      businessAccountId: session.businessAccountId,
+      email: session.email ?? "",
+      locale: session.preferredLocale ?? "en",
+      amountCents: price.amount,
+      productType: `${HOST_PROFILE_PRODUCT}_${options.plan}`,
+      description: price.label,
+      successQuery: "success=true",
+      returnPath: "/business/profile",
+      metadata: {
+        business_account_id: session.businessAccountId,
+        product: HOST_PROFILE_PRODUCT,
+        host_plan: options.plan,
+        accepted_terms: "true",
+        terms_accepted_at: acceptedAt,
+      },
+    });
+  } catch (error) {
+    return failure(
+      error instanceof Error ? error.message : "Failed to create checkout"
+    );
   }
 }
 

@@ -7,32 +7,32 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { BottomNav } from "@/components/BottomNav";
 import { EventCard } from "@/components/EventCard";
+import { HostCard } from "@/components/hosts/host-card";
 import { Nav } from "@/components/Nav";
 import { useSession } from "@/components/session-provider";
 import { useSavedEvents } from "@/hooks/use-saved-events";
 import { SignOutButton } from "@/components/ui/sign-out-button";
 import { signOut } from "@/lib/actions/auth";
-import type { NearbyPreferences } from "@/lib/actions/profile";
 import { DeleteAccountSection } from "@/components/account/delete-account-section";
 import { LanguageSettings } from "@/components/profile/language-settings";
-import { NearbyEventsSettings } from "@/components/profile/nearby-events-settings";
 import { NewsletterSettings } from "@/components/profile/newsletter-settings";
+import type { HostCard as HostCardData } from "@/lib/queries/hosts";
 import type { EventListItem, SessionInfo } from "@/types/events";
 
 type Props = {
   events: EventListItem[];
   serverSavedIds: string[];
   session: SessionInfo;
-  nearbyPreferences: NearbyPreferences | null;
   newsletterOptIn: boolean;
+  savedHosts: HostCardData[];
 };
 
 export function ProfilePageClient({
   events,
   serverSavedIds,
   session,
-  nearbyPreferences,
   newsletterOptIn,
+  savedHosts,
 }: Props) {
   const t = useTranslations("profile");
   const tCommon = useTranslations("common");
@@ -128,7 +128,6 @@ export function ProfilePageClient({
         {isLoggedIn ? (
           <>
             <NewsletterSettings initialOptIn={newsletterOptIn} />
-            <NearbyEventsSettings initial={nearbyPreferences} />
             {!isAdmin && email ? (
               <DeleteAccountSection
                 email={email}
@@ -136,6 +135,19 @@ export function ProfilePageClient({
               />
             ) : null}
           </>
+        ) : null}
+
+        {savedHosts.length > 0 ? (
+          <div className="mt-14">
+            <h2 className="mb-6 font-heading text-3xl font-bold">
+              {t("savedHosts")}
+            </h2>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {savedHosts.map((host) => (
+                <HostCard key={host.id} host={host} />
+              ))}
+            </div>
+          </div>
         ) : null}
 
         <div id="saved" className="mt-14 scroll-mt-32">

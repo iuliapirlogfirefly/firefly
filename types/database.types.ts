@@ -679,6 +679,105 @@ export type Database = {
         };
         Relationships: [];
       };
+      host_profiles: {
+        Row: {
+          id: string;
+          business_account_id: string;
+          slug: string;
+          display_name: string;
+          kind: string;
+          cover_image_url: string | null;
+          about: Json;
+          address: string | null;
+          lat: number | null;
+          lng: number | null;
+          gallery: string[];
+          website_url: string | null;
+          instagram_url: string | null;
+          tiktok_url: string | null;
+          facebook_url: string | null;
+          genres: string[];
+          location_types: string[];
+          special_offer: Json;
+          contact_email: string | null;
+          contact_phone: string | null;
+          entitled_until: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_account_id: string;
+          slug: string;
+          display_name: string;
+          kind: string;
+          cover_image_url?: string | null;
+          about?: Json;
+          address?: string | null;
+          lat?: number | null;
+          lng?: number | null;
+          gallery?: string[];
+          website_url?: string | null;
+          instagram_url?: string | null;
+          tiktok_url?: string | null;
+          facebook_url?: string | null;
+          genres?: string[];
+          location_types?: string[];
+          special_offer?: Json;
+          contact_email?: string | null;
+          contact_phone?: string | null;
+          entitled_until?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_account_id?: string;
+          slug?: string;
+          display_name?: string;
+          kind?: string;
+          cover_image_url?: string | null;
+          about?: Json;
+          address?: string | null;
+          lat?: number | null;
+          lng?: number | null;
+          gallery?: string[];
+          website_url?: string | null;
+          instagram_url?: string | null;
+          tiktok_url?: string | null;
+          facebook_url?: string | null;
+          genres?: string[];
+          location_types?: string[];
+          special_offer?: Json;
+          contact_email?: string | null;
+          contact_phone?: string | null;
+          entitled_until?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      host_saves: {
+        Row: {
+          id: string;
+          user_id: string;
+          host_profile_id: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          host_profile_id: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          host_profile_id?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
       site_settings: {
         Row: {
           id: number;

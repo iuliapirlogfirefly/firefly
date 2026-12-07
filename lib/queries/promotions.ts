@@ -66,6 +66,7 @@ export type BusinessPromotionRow = {
   targetLabel: string;
   expiresAt: string;
   isActive: boolean;
+  deliveryUrl: string | null;
 };
 
 export type BusinessSubscriptionInfo = {
@@ -117,6 +118,7 @@ export async function getBusinessPromotions(
         targetLabel: p.name,
         expiresAt: p.expiresAt,
         isActive: true,
+        deliveryUrl: p.deliveryUrl,
       }));
   }
 
@@ -127,7 +129,7 @@ export async function getBusinessPromotions(
 
   const { data: promotions, error } = await supabase
     .from("promotions")
-    .select("id, type, target_id, expires_at, is_active")
+    .select("id, type, target_id, expires_at, is_active, delivery_url")
     .eq("business_account_id", businessAccountId)
     .eq("is_active", true)
     .gt("expires_at", new Date().toISOString())
@@ -167,6 +169,7 @@ export async function getBusinessPromotions(
           : "Social media slot",
     expiresAt: p.expires_at?.slice(0, 10) ?? "",
     isActive: p.is_active,
+    deliveryUrl: p.delivery_url,
   }));
 }
 

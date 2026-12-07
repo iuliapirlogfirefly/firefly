@@ -57,7 +57,7 @@ export function EventCard({
       >
         <div
           className={`relative overflow-hidden${
-            featured ? " min-h-[240px] flex-1" : " aspect-[16/10]"
+            featured ? " min-h-[240px] flex-1" : " aspect-square"
           }`}
         >
           <Image

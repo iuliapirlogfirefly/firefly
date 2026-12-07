@@ -41,7 +41,7 @@ import { parsePriceOptions } from "@/lib/utils/event-prices";
 
 type EventRow = Tables<"events">;
 
-function mapEventToListItem(event: EventRow, locale: Locale): EventListItem {
+export function mapEventToListItem(event: EventRow, locale: Locale): EventListItem {
   return {
     id: event.id,
     slug: event.slug,
@@ -175,7 +175,7 @@ export async function getEventBySlug(
     const event = getMockEventBySlug(slug, locale);
     if (!event) return null;
     const savedIds = new Set(["mock-1", "mock-4", "mock-7"]);
-    return { ...event, isSaved: savedIds.has(event.id) };
+    return { ...event, isSaved: savedIds.has(event.id), hostProfile: event.hostProfile ?? null };
   }
 
   const supabase = await createClient();
@@ -229,7 +229,23 @@ export async function getEventBySlug(
     organizerName: event.organizer_name,
     isSaved,
     isReminded,
+    hostProfile: await liveHostForEvent(event.business_account_id),
   };
+}
+
+async function liveHostForEvent(
+  businessAccountId: string | null
+): Promise<{ slug: string; name: string } | null> {
+  if (!businessAccountId) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("host_profiles")
+    .select("slug, display_name")
+    .eq("business_account_id", businessAccountId)
+    .gt("entitled_until", new Date().toISOString())
+    .maybeSingle();
+  if (error || !data) return null;
+  return { slug: data.slug, name: data.display_name };
 }
 
 export async function getCalendarEvents(
@@ -639,6 +655,7 @@ export async function getAdminEventForEdit(
     address: data.address ?? undefined,
     lat: data.lat ?? undefined,
     lng: data.lng ?? undefined,
+    hostBusinessAccountId: data.business_account_id,
   };
 }
 

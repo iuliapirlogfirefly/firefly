@@ -1,4 +1,5 @@
 import { EventForm } from "@/components/events/event-form";
+import { getLiveHostOptions } from "@/lib/queries/hosts";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 type Props = {
@@ -9,6 +10,7 @@ export default async function AdminNewEventPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("admin");
+  const hosts = await getLiveHostOptions();
 
   return (
     <div data-route="admin-events-new">
@@ -19,7 +21,7 @@ export default async function AdminNewEventPage({ params }: Props) {
         {t("createEventHint")}
       </p>
       <div className="mt-8">
-        <EventForm mode="create" />
+        <EventForm mode="create" hosts={hosts} />
       </div>
     </div>
   );

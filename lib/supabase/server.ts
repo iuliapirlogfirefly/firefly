@@ -6,13 +6,15 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import type { Database } from "@/types/database.types";
 import {
+  REMEMBER_COOKIE_NAME,
+  authCookieOptions,
+} from "./cookies";
+import {
   getSupabaseAnonKey,
   getSupabaseUrl,
   isSupabaseConfigured,
   SUPABASE_DISABLED_MESSAGE,
 } from "./config";
-
-const REMEMBER_ME_MAX_AGE = 60 * 60 * 24 * 30;
 
 type AuthClientOptions = {
   rememberMe?: boolean;
@@ -38,11 +40,10 @@ export async function createAuthClient(options: AuthClientOptions = {}) {
         setAll(cookiesToSet) {
           try {
             cookiesToSet.forEach(({ name, value, options: cookieOptions }) => {
-              const { maxAge: _maxAge, ...rest } = cookieOptions ?? {};
               cookieStore.set(
                 name,
                 value,
-                rememberMe ? { ...rest, maxAge: REMEMBER_ME_MAX_AGE } : rest
+                authCookieOptions(cookieOptions, rememberMe)
               );
             });
           } catch {
@@ -60,6 +61,7 @@ export async function createClient() {
   }
 
   const cookieStore = await cookies();
+  const rememberMe = cookieStore.get(REMEMBER_COOKIE_NAME)?.value === "1";
 
   return createServerClient<Database>(
     getSupabaseUrl()!,
@@ -72,7 +74,11 @@ export async function createClient() {
         setAll(cookiesToSet) {
           try {
             cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options)
+              cookieStore.set(
+                name,
+                value,
+                authCookieOptions(options, rememberMe)
+              )
             );
           } catch {
             // Called from Server Component — ignore

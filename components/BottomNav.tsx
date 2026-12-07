@@ -5,7 +5,7 @@ import {
   Home,
   LayoutGrid,
   MapPin,
-  Sparkles,
+  Users,
   User,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -17,7 +17,7 @@ const items = [
   { href: "/map", key: "map", icon: MapPin },
   { href: "/calendar", key: "calendar", icon: Calendar },
   { href: "/feed", key: "feed", icon: LayoutGrid },
-  { href: "/missed", key: "missed", icon: Sparkles },
+  { href: "/hosts", key: "hosts", icon: Users },
   { href: "/profile", key: "account", icon: User },
 ] as const;
 

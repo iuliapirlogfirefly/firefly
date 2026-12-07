@@ -31,6 +31,21 @@ export const PROMOTION_DURATION_DAYS = 7;
 
 export const PREMIUM_PRODUCT = "premium";
 
+export const HOST_PROFILE_PRODUCT = "host_profile";
+
+export const HOST_PROFILE_PRICES = {
+  month: {
+    amount: 5000,
+    currency: "ron" as const,
+    label: "Hosts profile · 30 days",
+  },
+  year: {
+    amount: 40000,
+    currency: "ron" as const,
+    label: "Hosts profile · 12 months",
+  },
+};
+
 export const SUBSCRIPTION_PRICE = {
   amount: 50000,
   currency: "ron",

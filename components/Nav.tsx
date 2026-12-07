@@ -15,7 +15,7 @@ const navLinks = [
   { href: "/map", key: "map" },
   { href: "/calendar", key: "calendar" },
   { href: "/feed", key: "feed" },
-  { href: "/missed", key: "missed" },
+  { href: "/hosts", key: "hosts" },
 ] as const;
 
 export function Nav() {

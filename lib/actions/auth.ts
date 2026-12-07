@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { setRememberPreference } from "@/lib/supabase/remember-preference";
 import { createAuthClient, createClient } from "@/lib/supabase/server";
 import { createBusinessAccountForProfile } from "@/lib/actions/business";
 import {
@@ -94,6 +95,8 @@ export async function signInWithEmail(
     const t = await getTranslations("auth");
     return failure(t("errors.accountSuspended"));
   }
+
+  await setRememberPreference(rememberMe);
 
   return success({
     redirectTo: await getAuthenticatedHomePath(accountType === "business"),
@@ -266,6 +269,7 @@ export async function signOut(locale: string): Promise<void> {
     const supabase = await createClient();
     await supabase.auth.signOut();
   }
+  await setRememberPreference(false);
   redirect(await getSignOutRedirect(locale));
 }
 

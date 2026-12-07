@@ -539,6 +539,33 @@ export async function restoreEvent(id: string): Promise<ActionResult> {
   }
 }
 
+async function resolveHostBusinessId(
+  hostBusinessAccountId: string | null | undefined,
+  existingEventId?: string
+): Promise<string | null> {
+  if (!hostBusinessAccountId) return null;
+
+  const supabase = await createClient();
+  const { data: live } = await supabase
+    .from("host_profiles")
+    .select("business_account_id")
+    .eq("business_account_id", hostBusinessAccountId)
+    .gt("entitled_until", new Date().toISOString())
+    .maybeSingle();
+  if (live) return live.business_account_id;
+
+  if (!existingEventId) return null;
+  const { data: existing } = await supabase
+    .from("events")
+    .select("business_account_id")
+    .eq("id", existingEventId)
+    .maybeSingle();
+  if (existing?.business_account_id === hostBusinessAccountId) {
+    return hostBusinessAccountId;
+  }
+  return null;
+}
+
 export async function createAdminEvent(
   data: CreateEventInput
 ): Promise<ActionResult<{ id: string }>> {
@@ -583,6 +610,9 @@ export async function createAdminEvent(
         lng: data.lng,
         address: data.address ?? null,
         venue_name: data.venueName ?? null,
+        business_account_id: await resolveHostBusinessId(
+          data.hostBusinessAccountId
+        ),
         published_at: new Date().toISOString(),
       })
       .select("id")
@@ -658,6 +688,12 @@ export async function updateAdminEvent(
         ...(data.lng !== undefined && { lng: data.lng }),
         ...(data.address !== undefined && { address: data.address }),
         ...(data.venueName !== undefined && { venue_name: data.venueName }),
+        ...(data.hostBusinessAccountId !== undefined && {
+          business_account_id: await resolveHostBusinessId(
+            data.hostBusinessAccountId,
+            id
+          ),
+        }),
       })
       .eq("id", id);
 

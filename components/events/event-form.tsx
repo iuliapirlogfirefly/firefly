@@ -25,10 +25,13 @@ import {
 import type { CreateEventInput } from "@/types/events";
 import type { EventType, Genre } from "@/types";
 
+type HostOption = { id: string; name: string };
+
 type Props = {
   mode: "create" | "edit";
   eventId?: string;
   initial?: Partial<CreateEventInput>;
+  hosts?: HostOption[];
 };
 
 const inputClass =
@@ -36,8 +39,9 @@ const inputClass =
 
 const labelClass = "mb-1.5 block text-xs font-medium text-muted-foreground";
 
-export function EventForm({ mode, eventId, initial }: Props) {
+export function EventForm({ mode, eventId, initial, hosts = [] }: Props) {
   const t = useTranslations("event");
+  const tBusiness = useTranslations("business");
   const tCommon = useTranslations("common");
   const tTypes = useTranslations("eventTypes");
   const router = useRouter();
@@ -83,6 +87,9 @@ export function EventForm({ mode, eventId, initial }: Props) {
   const [venueName, setVenueName] = useState(initial?.venueName ?? "");
   const [organizerName, setOrganizerName] = useState(
     initial?.organizerName ?? ""
+  );
+  const [hostBusinessAccountId, setHostBusinessAccountId] = useState(
+    initial?.hostBusinessAccountId ?? ""
   );
   const [address, setAddress] = useState(initial?.address ?? "");
   const [lat, setLat] = useState(
@@ -145,6 +152,7 @@ export function EventForm({ mode, eventId, initial }: Props) {
       images,
       venueName: venueName || undefined,
       organizerName: organizerName.trim() || undefined,
+      hostBusinessAccountId: hostBusinessAccountId || null,
       address: address || undefined,
       lat,
       lng,
@@ -257,6 +265,24 @@ export function EventForm({ mode, eventId, initial }: Props) {
             </select>
           </div>
         </div>
+
+        {hosts.length > 0 || hostBusinessAccountId ? (
+          <div>
+            <label className={labelClass}>{tBusiness("hostBusiness")}</label>
+            <select
+              className={inputClass}
+              value={hostBusinessAccountId ?? ""}
+              onChange={(e) => setHostBusinessAccountId(e.target.value)}
+            >
+              <option value="">{tBusiness("hostNone")}</option>
+              {hosts.map((host) => (
+                <option key={host.id} value={host.id}>
+                  {host.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
 
         <div>
           <label className={labelClass}>{t("specialGuest")}</label>

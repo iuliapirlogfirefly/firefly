@@ -33,7 +33,12 @@ export async function middleware(request: NextRequest) {
     const { updateSession } = await import("@/lib/supabase/middleware");
     const { canAccessPath, stripLocale } = await import("@/lib/auth/guards");
     const { createServerClient } = await import("@supabase/ssr");
-    const supabaseResponse = await updateSession(request);
+    const sessionCookies = await updateSession(request);
+    const applySessionCookies = (response: NextResponse) => {
+      for (const cookie of sessionCookies) {
+        response.cookies.set(cookie.name, cookie.value, cookie.options);
+      }
+    };
     const supabase = createServerClient(
       getSupabaseUrl()!,
       getSupabaseAnonKey()!,
@@ -97,14 +102,15 @@ export async function middleware(request: NextRequest) {
         url.pathname = `/${locale}/auth`;
         url.search = `?next=${encodeURIComponent(returnTo)}`;
       }
+      const redirectResponse = NextResponse.redirect(url);
       if (isSuspended) {
-        clearSupabaseAuthCookies(request, intlResponse);
+        clearSupabaseAuthCookies(request, redirectResponse);
+      } else {
+        applySessionCookies(redirectResponse);
       }
-      return NextResponse.redirect(url);
+      return redirectResponse;
     }
-    supabaseResponse.cookies.getAll().forEach((cookie) => {
-      intlResponse.cookies.set(cookie.name, cookie.value);
-    });
+    applySessionCookies(intlResponse);
 
     return intlResponse;
   } catch (error) {

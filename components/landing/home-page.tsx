@@ -378,7 +378,7 @@ export async function HomePage() {
           <h2 className="max-w-3xl font-heading text-4xl font-bold leading-[0.98] md:text-5xl">
             {tSeo("discoverHeading")}
           </h2>
-          <p className="mt-4 max-w-xl text-foreground/65">{tSeo("discoverIntro")}</p>
+          <p className="mt-4 max-w-2xl text-foreground/65">{tSeo("discoverIntro")}</p>
           <ul className="mt-6 flex flex-wrap gap-2">
             {LANDING_HUBS.map((hub) => (
               <li key={hub.id}>

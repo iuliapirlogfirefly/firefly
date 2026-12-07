@@ -53,6 +53,7 @@ export type EventDetail = EventListItem & {
   organizerName: string | null;
   isSaved: boolean;
   isReminded: boolean;
+  hostProfile: { slug: string; name: string } | null;
 };
 
 export type EventMapPoint = {
@@ -106,6 +107,7 @@ export type CreateEventInput = {
   lat?: number;
   lng?: number;
   submitForApproval?: boolean;
+  hostBusinessAccountId?: string | null;
 };
 
 export type UpdateEventInput = Partial<CreateEventInput>;

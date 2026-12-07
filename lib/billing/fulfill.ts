@@ -4,7 +4,13 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { activatePromotion } from "@/lib/stripe/activate-promotion";
 import { addOneMonth } from "@/lib/stripe/entitlement";
 import { grantFeedPostPack } from "@/lib/stripe/feed-post-credits";
-import { PREMIUM_PRODUCT, SUBSCRIPTION_QUOTAS } from "@/lib/stripe/products";
+import { extendHostEntitlement } from "@/lib/stripe/entitlement";
+import { slugify } from "@/lib/utils/slug";
+import {
+  HOST_PROFILE_PRODUCT,
+  PREMIUM_PRODUCT,
+  SUBSCRIPTION_QUOTAS,
+} from "@/lib/stripe/products";
 import type { Database, Json } from "@/types/database.types";
 import type { PromotionType } from "@/types";
 
@@ -89,6 +95,41 @@ async function recordDecline(
     .eq("status", "pending");
 }
 
+async function ensureHostProfile(
+  admin: AdminClient,
+  businessAccountId: string
+): Promise<{ id: string; entitled_until: string | null }> {
+  const { data: existing, error: existingError } = await admin
+    .from("host_profiles")
+    .select("id, entitled_until")
+    .eq("business_account_id", businessAccountId)
+    .maybeSingle();
+  if (existingError) throw new Error(existingError.message);
+  if (existing) return existing;
+
+  const { data: business, error: businessError } = await admin
+    .from("business_accounts")
+    .select("name, type")
+    .eq("id", businessAccountId)
+    .single();
+  if (businessError) throw new Error(businessError.message);
+
+  const base = slugify(business.name).slice(0, 48) || "host";
+  const slug = `${base}-${businessAccountId.slice(0, 8)}`;
+  const { data: created, error } = await admin
+    .from("host_profiles")
+    .insert({
+      business_account_id: businessAccountId,
+      slug,
+      display_name: business.name,
+      kind: business.type === "organizer" ? "organizer" : "venue",
+    })
+    .select("id, entitled_until")
+    .single();
+  if (error) throw new Error(error.message);
+  return created;
+}
+
 async function grantSideEffects(admin: AdminClient, payment: PaymentRow) {
   const metadata = metadataOf(payment.metadata);
   if (!payment.business_account_id) return;
@@ -139,6 +180,18 @@ async function grantSideEffects(admin: AdminClient, payment: PaymentRow) {
       },
       { onConflict: "business_account_id" }
     );
+  } else if (metadata.product === HOST_PROFILE_PRODUCT) {
+    if (metadata.host_granted !== "true") {
+      const plan = metadata.host_plan === "year" ? "year" : "month";
+      const profile = await ensureHostProfile(admin, businessAccountId);
+      const until = extendHostEntitlement(profile.entitled_until, plan, now);
+      const { error } = await admin
+        .from("host_profiles")
+        .update({ entitled_until: until.toISOString() })
+        .eq("id", profile.id);
+      if (error) throw new Error(error.message);
+      metadata.host_granted = "true";
+    }
   } else if (metadata.promotion_type === "feed_post") {
     if (metadata.feed_post_pack_granted !== "true") {
       await grantFeedPostPack(admin, businessAccountId);

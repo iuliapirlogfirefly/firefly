@@ -37,6 +37,17 @@ type Props = {
   checkoutStatus?: "paid" | "failed" | "pending" | null;
 };
 
+function externalHref(url: string | null): string | null {
+  if (!url) return null;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+    return parsed.href;
+  } catch {
+    return null;
+  }
+}
+
 const ONE_TIME_PLANS: PromotionType[] = [
   "event_boost",
   "feed_post",
@@ -480,6 +491,39 @@ export function BusinessPromotionsPage({
           </div>
         ) : null}
 
+        <PaymentMarks className="mt-8 inline-block" />
+
+        <label className="mt-6 flex items-start gap-2 text-sm text-foreground/80">
+          <input
+            type="checkbox"
+            checked={acceptedTerms}
+            onChange={(event) => {
+              const checked = event.target.checked;
+              setAcceptedTerms(checked);
+              writeAcceptedTerms(checked);
+            }}
+            className="mt-0.5 accent-firefly"
+            required
+          />
+          <span>
+            {tAuth("agreeTermsPrefix")}{" "}
+            <Link
+              href="/terms"
+              className="text-firefly/90 underline-offset-2 hover:underline"
+            >
+              {tAuth("termsLink")}
+            </Link>{" "}
+            {tAuth("agreeTermsMiddle")}{" "}
+            <Link
+              href="/privacy"
+              className="text-firefly/90 underline-offset-2 hover:underline"
+            >
+              {tAuth("privacyLink")}
+            </Link>
+            .
+          </span>
+        </label>
+
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {ONE_TIME_PLANS.map((planType) => {
             const opensPicker = planType === "event_boost";
@@ -598,54 +642,36 @@ export function BusinessPromotionsPage({
           </div>
         </div>
 
-        <PaymentMarks className="mt-6 inline-block" />
-
-        <label className="mt-6 flex items-start gap-2 text-sm text-foreground/80">
-          <input
-            type="checkbox"
-            checked={acceptedTerms}
-            onChange={(event) => {
-              const checked = event.target.checked;
-              setAcceptedTerms(checked);
-              writeAcceptedTerms(checked);
-            }}
-            className="mt-0.5 accent-firefly"
-            required
-          />
-          <span>
-            {tAuth("agreeTermsPrefix")}{" "}
-            <Link
-              href="/terms"
-              className="text-firefly/90 underline-offset-2 hover:underline"
-            >
-              {tAuth("termsLink")}
-            </Link>{" "}
-            {tAuth("agreeTermsMiddle")}{" "}
-            <Link
-              href="/privacy"
-              className="text-firefly/90 underline-offset-2 hover:underline"
-            >
-              {tAuth("privacyLink")}
-            </Link>
-            .
-          </span>
-        </label>
-
         {promotions.length > 0 ? (
           <div className="mt-12">
             <h2 className="mb-4 font-heading text-xl font-semibold">
               {t("activeBoostsTitle")}
             </h2>
             <ul className="space-y-3">
-              {promotions.map((promo) => (
-                <li key={promo.id} className="glass rounded-2xl p-4 text-sm">
-                  {t("activeBoostItem", {
-                    type: tCommon(`products.${promo.type}`),
-                    target: promo.targetLabel,
-                    date: promo.expiresAt,
-                  })}
-                </li>
-              ))}
+              {promotions.map((promo) => {
+                const postUrl = externalHref(promo.deliveryUrl);
+                return (
+                  <li key={promo.id} className="glass rounded-2xl p-4 text-sm">
+                    <div>
+                      {t("activeBoostItem", {
+                        type: tCommon(`products.${promo.type}`),
+                        target: promo.targetLabel,
+                        date: promo.expiresAt,
+                      })}
+                    </div>
+                    {postUrl ? (
+                      <a
+                        href={postUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-2 inline-block text-firefly underline-offset-2 hover:underline"
+                      >
+                        {t("viewPost")}
+                      </a>
+                    ) : null}
+                  </li>
+                );
+              })}
             </ul>
           </div>
         ) : null}

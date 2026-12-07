@@ -9,6 +9,7 @@ import {
   filtersForLanding,
   hubPath,
 } from "@/lib/seo/landings";
+import { getHostSitemapSlugs } from "@/lib/queries/hosts";
 import { localeUrl } from "@/lib/seo/metadata";
 import type { EventListItem } from "@/types/events";
 
@@ -38,6 +39,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const event of events) {
     const path = `/events/${event.slug}`;
     entries.push(...localizedEntry(path, path));
+  }
+
+  entries.push(...localizedEntry("/hosts", "/hosts"));
+  try {
+    const hostSlugs = await getHostSitemapSlugs();
+    for (const slug of hostSlugs) {
+      const path = `/hosts/${slug}`;
+      entries.push(...localizedEntry(path, path));
+    }
+  } catch {
+    // Directory stays in the sitemap even if profiles cannot be loaded.
   }
 
   for (const hub of LANDING_HUBS) {

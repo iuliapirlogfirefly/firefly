@@ -172,6 +172,8 @@ function sumAnalytics(rows: AnalyticsCounts[]): AnalyticsCounts {
 }
 
 function productLabel(productType: string): string {
+  if (productType === "host_profile_month") return "Hosts profile · 30 days";
+  if (productType === "host_profile_year") return "Hosts profile · 12 months";
   if (productType === "subscription" || productType === "premium_monthly") {
     return SUBSCRIPTION_PRICE.label;
   }

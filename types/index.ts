@@ -64,7 +64,7 @@ export type AnalyticsType =
   | "ticket_click"
   | "share";
 
-export type AnalyticsEntityType = "event" | "feed_post";
+export type AnalyticsEntityType = "event" | "feed_post" | "host";
 
 export type Genre =
   | "techno"

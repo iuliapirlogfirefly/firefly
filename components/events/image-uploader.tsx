@@ -98,7 +98,7 @@ export function ImageUploader(props: Props) {
 
       {!props.multiple ? (
         props.value ? (
-          <div className="group relative h-40 w-full overflow-hidden rounded-xl border border-firefly/20">
+          <div className="group relative aspect-square w-full max-w-xs overflow-hidden rounded-xl border border-firefly/20">
             <Image
               src={props.value}
               alt=""

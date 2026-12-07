@@ -492,6 +492,7 @@ export function getMockEventBySlug(
     organizerName: event.organizer_name,
     isSaved: false,
     isReminded: false,
+    hostProfile: null,
   };
 }
 

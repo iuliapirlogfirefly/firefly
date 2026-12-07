@@ -3,6 +3,7 @@
 import { updateTag } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { setRememberPreference } from "@/lib/supabase/remember-preference";
 import { createClient } from "@/lib/supabase/server";
 import { cancelScheduledReminderEmail } from "@/lib/notifications/email";
 import { success, failure } from "@/lib/utils/action-result";
@@ -142,6 +143,8 @@ async function revokeAndDeleteUser(userId: string) {
   } catch (error) {
     console.warn("[account] Cookie sign-out after deletion failed", error);
   }
+
+  await setRememberPreference(false);
 }
 
 export async function deleteOwnAccount(

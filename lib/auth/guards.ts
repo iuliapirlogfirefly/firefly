@@ -13,6 +13,7 @@ const PUBLIC_PATHS = [
   "/calendar",
   "/feed",
   "/missed",
+  "/hosts",
   "/events",
   "/unsubscribe/newsletter",
 ];

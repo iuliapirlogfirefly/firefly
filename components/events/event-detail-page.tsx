@@ -60,6 +60,7 @@ export async function EventDetailPage({ event, related }: Props) {
           alt={event.title}
           fill
           priority
+          quality={90}
           sizes="100vw"
           className="object-cover"
         />
@@ -190,6 +191,14 @@ export async function EventDetailPage({ event, related }: Props) {
             >
               {t("openInMaps")}
             </a>
+            {event.hostProfile ? (
+              <Link
+                href={`/hosts/${event.hostProfile.slug}`}
+                className="mt-4 flex w-fit rounded-full bg-firefly px-4 py-2 text-sm font-medium text-primary-foreground"
+              >
+                {t("viewHost")}
+              </Link>
+            ) : null}
           </div>
         </div>
 
@@ -219,6 +228,7 @@ export async function EventDetailPage({ event, related }: Props) {
                   src={url}
                   alt=""
                   fill
+                  quality={90}
                   sizes="(max-width: 640px) 50vw, 33vw"
                   className="object-cover"
                 />

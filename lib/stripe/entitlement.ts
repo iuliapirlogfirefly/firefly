@@ -39,6 +39,23 @@ export function addOneMonth(from = new Date()): Date {
   return end;
 }
 
+export function extendHostEntitlement(
+  current: string | null | undefined,
+  plan: "month" | "year",
+  now = new Date()
+): Date {
+  const currentEnd = current ? new Date(current) : null;
+  const base =
+    currentEnd && currentEnd.getTime() > now.getTime() ? currentEnd : now;
+  const end = new Date(base);
+  if (plan === "year") {
+    end.setMonth(end.getMonth() + 12);
+  } else {
+    end.setDate(end.getDate() + 30);
+  }
+  return end;
+}
+
 export function parseBillingType(value: string | null | undefined): BillingType {
   return value === "one_time" ? "one_time" : "recurring";
 }

@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   LifeBuoy,
   Megaphone,
+  Store,
   Menu,
   Newspaper,
   Settings,
@@ -20,6 +21,7 @@ const navItems = [
   { href: "/business/events", labelKey: "events", icon: CalendarDays },
   { href: "/business/posts", labelKey: "posts", icon: Newspaper },
   { href: "/business/promotions", labelKey: "promotions", icon: Megaphone },
+  { href: "/business/profile", labelKey: "publicProfile", icon: Store },
   { href: "/business/settings", labelKey: "settings", icon: Settings },
   { href: "/business/contact", labelKey: "contact", icon: LifeBuoy },
 ] as const;
